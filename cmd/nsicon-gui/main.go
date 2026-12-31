@@ -39,7 +39,7 @@ func defaultDir() string {
 
 func main() {
 	flags := command.New("nsicon-gui", i18n.Environment())
-	dir := flags.String("dir", "data", "app.dir")
+	dir := flags.String("dir", defaultDir(), "app.dir")
 	if err := flags.Parse(os.Args[1:]); err != nil {
 		if err == flag.ErrHelp {
 			flags.Help(os.Stdout)
