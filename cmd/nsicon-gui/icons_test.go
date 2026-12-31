@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"image"
+	"image/png"
 	"testing"
 	"time"
 
@@ -10,6 +12,53 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/kubai087/kubai-icons/packages/mygo/line"
 )
+
+func TestBundleKeepsNativeDockIcon(t *testing.T) {
+	err := setDockIcon("/Applications/NSIcon.app/Contents/MacOS/nsicon-gui", func([]byte) error {
+		t.Fatal("runtime override removed the system icon frame")
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStandaloneDockIcon(t *testing.T) {
+	rejected := errors.New("Dock rejected icon")
+	err := setDockIcon("/tmp/bin/nsicon-gui", func(data []byte) error {
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if img.Bounds() != image.Rect(0, 0, 512, 512) {
+			t.Fatalf("unexpected Dock icon bounds: %v", img.Bounds())
+		}
+		if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
+			t.Error("expected transparent corners")
+		}
+		for _, p := range []image.Point{{256, 70}, {70, 256}, {256, 442}, {442, 256}} {
+			r, g, b, a := img.At(p.X, p.Y).RGBA()
+			if a != 0xffff || min(r, g, b) < 0xe000 {
+				t.Errorf("missing light background at %v", p)
+			}
+		}
+		front, back := false, false
+		for y := 0; y < 512; y += 16 {
+			for x := 0; x < 512; x += 16 {
+				r, g, b, a := img.At(x, y).RGBA()
+				front = front || (a == 0xffff && r > 0xc000 && max(g, b) < 0x8000)
+				back = back || (a == 0xffff && b > 0xc000 && max(r, g) < 0x8000)
+			}
+		}
+		if !front || !back {
+			t.Error("missing red or blue card")
+		}
+		return rejected
+	})
+	if !errors.Is(err, rejected) {
+		t.Fatalf("expected Dock error, got %v", err)
+	}
+}
 
 func TestNativeIconMotion(t *testing.T) {
 	for _, glyph := range []*line.Icon{gridIcon, trayIcon, globeIcon, folderIcon, refreshIcon, downIcon, checkIcon, leftIcon, rightIcon} {

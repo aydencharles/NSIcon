@@ -17,11 +17,15 @@ import (
 	"nsicon/internal/library"
 )
 
+func inAppBundle(exe string) bool {
+	return strings.HasSuffix(filepath.ToSlash(exe), ".app/Contents/MacOS/nsicon-gui")
+}
+
 // Finder does not start an app in its project directory. A local build in
 // bin shares the CLI's project data; installed copies use Application Support.
 func defaultDir() string {
 	exe, err := os.Executable()
-	if err == nil && strings.HasSuffix(filepath.ToSlash(exe), ".app/Contents/MacOS/nsicon-gui") {
+	if err == nil && inAppBundle(exe) {
 		bin := filepath.Clean(filepath.Join(filepath.Dir(exe), "../../.."))
 		if filepath.Base(bin) == "bin" {
 			return filepath.Join(filepath.Dir(bin), "data")
@@ -79,6 +83,10 @@ func main() {
 		}
 		if runtime.GOOS == "darwin" {
 			options.TitleBarStyle = mygo.TitleBarHidden
+			exe, _ := os.Executable()
+			if err := setDockIcon(exe, mygo.App.Dock.SetIcon); err != nil {
+				log.Print(i18n.Match(mygo.App.Locale()).T("gui.dockFailed", err.Error()))
+			}
 		}
 		window := mygo.NewWindow(options)
 		off := mygo.App.OnLocaleChanged(func(tag string) { window.SetTitle(title(tag)) })

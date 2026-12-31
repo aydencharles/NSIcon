@@ -55,6 +55,7 @@
   "cli.invalidID": "无效的 Switch 基础应用 Title ID %q，选项应放在 ID 前",
   "cli.notFound": "所选索引中没有 %s",
   "gui.title": "NSIcon · Switch 图标下载器",
+  "gui.dockFailed": "无法设置程序坞图标 · %s",
   "gui.language": "语言",
   "gui.all": "全部图标",
   "gui.downloaded": "已下载",

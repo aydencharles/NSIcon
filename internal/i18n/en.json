@@ -55,6 +55,7 @@
   "cli.invalidID": "Invalid Switch base Title ID %q. Place options before IDs.",
   "cli.notFound": "Title ID %s not found in the selected catalog",
   "gui.title": "NSIcon · Switch Icon Downloader",
+  "gui.dockFailed": "Could not set the Dock icon · %s",
   "gui.language": "Language",
   "gui.all": "All icons",
   "gui.downloaded": "Downloaded",

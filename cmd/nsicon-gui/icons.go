@@ -1,7 +1,11 @@
 package main
 
 import (
+	"bytes"
 	_ "embed"
+	"image"
+	"image/draw"
+	"image/png"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -23,6 +27,24 @@ var (
 	leftIcon    = line.ChevronLeft()
 	rightIcon   = line.ChevronRight()
 )
+
+// A runtime PNG replaces the entire native Dock tile, including its frame.
+// Let AppKit render the bundle icon. Only standalone builds need a backing.
+func setDockIcon(exe string, set func([]byte) error) error {
+	if inAppBundle(exe) {
+		return nil
+	}
+	plate := ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+		<rect x="49" y="49" width="414" height="414" rx="94" fill="#F4F4F6" stroke="#DEDEE3" stroke-width="2"/>
+	</svg>`))
+	tile := plate.Image(512, 512, nil)
+	draw.Draw(tile, image.Rect(82, 82, 430, 430), mark.Image(348, 348, nil), image.Point{}, draw.Over)
+	var data bytes.Buffer
+	if err := png.Encode(&data, tile); err != nil {
+		return err
+	}
+	return set(data.Bytes())
+}
 
 // Trigger Kubai from the entire control (including its text and padding).
 // Each call to View mounts a separate player, even for shared definitions.

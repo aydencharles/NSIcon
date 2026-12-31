@@ -27,6 +27,7 @@ mac: gui bin/NSIcon.icns
 	cp bin/nsicon-gui bin/NSIcon.app/Contents/MacOS/
 	codesign --force --sign - bin/NSIcon.app
 	codesign --verify --strict bin/NSIcon.app
+	touch bin/NSIcon.app
 
 test:
 	go test ./...
