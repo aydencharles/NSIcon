@@ -10,6 +10,7 @@ import (
 // Each identity is shared by precisely one pair of outgoing/incoming highlights.
 type sidebarSelection struct{}
 type pageSelection struct{}
+type settingsSelection struct{}
 
 var (
 	easeOut       = ui.CubicBezier(0.22, 1, 0.36, 1)
@@ -19,6 +20,7 @@ var (
 	controlMotion = ui.Animate(&ui.Transition{Animation: quick, Colors: true, Pose: true, Opacity: true})
 	springPose    = ui.Animate(&ui.Transition{Animation: settle, Pose: true})
 	sidebarSlide  = ui.Animate(&ui.Transition{Animation: settle, Match: sidebarSelection{}})
+	settingsSlide = ui.Animate(&ui.Transition{Animation: settle, Match: settingsSelection{}})
 	pageSlide     = ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 220 * time.Millisecond, Ease: easeOut}, Match: pageSelection{}})
 	fadeText      = ui.ContentTransition{Animation: quick}
 	countMotion   = ui.ContentTransition{Numeric: true, Animation: ui.Animation{Duration: 225 * time.Millisecond, Ease: easeOut}}

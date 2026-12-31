@@ -103,3 +103,19 @@ func pageArrow(label func() string, glyph *line.Icon, disabled bool, base s.Attr
 		buttonIcon(button, glyph, 16, func(bool) s.Color { return ink })
 	})
 }
+
+func settingTitle(key string) {
+	ui.Text(tr(key)).Style(s.FontWeight(s.Semibold), s.FontSize(16))
+}
+
+func closeButton(label func() string, click func()) {
+	button := ui.ButtonBase().Label(label).Tooltip(label).Style(clickable, s.Width(31), s.Height(31), s.Radius(16), s.Hover(s.Background(soft))).OnClick(click)
+	button.Children(func() {
+		buttonIcon(button, closeIcon, 20, func(hover bool) s.Color {
+			if hover {
+				return ink
+			}
+			return secondary
+		})
+	})
+}

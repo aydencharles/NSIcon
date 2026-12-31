@@ -53,26 +53,33 @@ func navItem(scope *ui.Signal[string], key string, glyph *line.Icon, detail func
 		}
 		return key
 	}
-	button := ui.ButtonBase().Label(label).OnClick(func() { scope.Set(key) }).Style(
+	navigationButton(label, name, glyph, func() bool { return scope.Get() == key }, func() { scope.Set(key) }, sidebarSlide, detail)
+}
+
+func navigationButton(label, name func() string, glyph *line.Icon, selected func() bool, click func(), slide s.Attr, detail func() string) {
+	button := ui.ButtonBase().Label(label).OnClick(click).Style(
 		clickable, s.Height(39), s.Radius(controlRadius), s.PaddingX(10), s.Gap(7), s.Justify(s.Start), s.FontSize(14),
 		s.Dynamic(func() s.Attr {
-			if scope.Get() == key {
+			if selected() {
 				return s.Of(s.TextColor(red), s.FontWeight(s.Semibold))
 			}
 			return s.Of(s.TextColor(ink), s.Hover(s.Background(soft)))
 		}),
 	)
 	button.Children(func() {
-		ui.Show(func() bool { return scope.Get() == key }, func() { selectionBackground(sidebarSlide) })
+		ui.Show(selected, func() { selectionBackground(slide) })
 		buttonIcon(button, glyph, 20, func(bool) s.Color {
-			if scope.Get() == key {
+			if selected() {
 				return red
 			}
 			return ink
 		})
 		ui.Text(name).Style(stretch, s.SingleLine(true), s.Shrink(1)).Tooltip(name)
+		if detail == nil {
+			return
+		}
 		ui.Text(detail).ContentTransition(countMotion).Style(controlMotion, s.FontWeight(s.Regular), s.FontSize(13), s.TextColor(func() s.Color {
-			if scope.Get() == key {
+			if selected() {
 				return red
 			}
 			return secondary
@@ -121,5 +128,17 @@ func pagination(current, pages int, goTo func(int)) {
 			})
 		}
 		pageArrow(tr("gui.next"), rightIcon, current >= pages, base, func() { goTo(current + 1) })
+	})
+}
+
+func settingRow(title, hint string, control func()) {
+	ui.Row().Style(row, s.Gap(16)).Children(func() {
+		ui.Column().Style(stretch, s.Gap(5)).Children(func() {
+			settingTitle(title)
+			if hint != "" {
+				ui.Text(tr(hint)).Style(s.FontSize(14), s.TextColor(secondary))
+			}
+		})
+		control()
 	})
 }
