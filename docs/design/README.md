@@ -1,6 +1,6 @@
 # NSIcon 原生界面
 
-[图标库设计稿](library.png) · [同步弹窗设计稿](sync.png) · [内置 imagegen 生成提示词](prompt.txt)
+[图标库设计稿](library.png) · [首次使用设计稿](welcome.png) · [地区选择设计稿](regions.png) · [内置 imagegen 生成提示词](prompt.txt)
 
 设计稿确定布局、间距和交互层次，示例游戏和编号只用于排版。MyGo 运行时使用 TitleDB 和本地目录的数据。窗口按钮由 macOS 绘制，测试渲染仅包含应用内容区。
 
@@ -9,13 +9,27 @@
 | 层次 | 源码 | 职责 |
 | --- | --- | --- |
 | 样式与图形 | [theme.go](../../cmd/nsicon-gui/theme.go) · [icons.go](../../cmd/nsicon-gui/icons.go) | 定义浅色和深色配色、尺寸、圆角、图标路径。 |
-| 原子组件 | [atoms.go](../../cmd/nsicon-gui/atoms.go) | 图标、分割线、徽标、状态点、按钮和搜索框。 |
-| 组合组件 | [molecules.go](../../cmd/nsicon-gui/molecules.go) | 品牌标记、侧栏选项、图标卡片与页码选择器。通过回调响应操作。 |
-| 页面区块 | [sections.go](../../cmd/nsicon-gui/sections.go) · [preview.go](../../cmd/nsicon-gui/preview.go) | 侧栏、工具栏、网格、页脚、同步弹窗、原图预览。 |
+| 原子组件 | [atoms.go](../../cmd/nsicon-gui/atoms.go) | 图标、图标底板、选中标记、分割线、徽标、状态点、按钮和搜索框。 |
+| 组合组件 | [molecules.go](../../cmd/nsicon-gui/molecules.go) | 品牌标记、引导步骤、地区卡片、侧栏选项、图标卡片与页码选择器。通过回调响应操作。 |
+| 页面区块 | [sections.go](../../cmd/nsicon-gui/sections.go) · [preview.go](../../cmd/nsicon-gui/preview.go) | 侧栏、工具栏、网格、页脚、原图预览。 |
+| 首次使用与同步 | [welcome.go](../../cmd/nsicon-gui/welcome.go) · [store_picker.go](../../cmd/nsicon-gui/store_picker.go) · [stores.go](../../cmd/nsicon-gui/stores.go) | 控制引导流程、地区多选、优先顺序和地区名称本地化。 |
 | 页面 | [page.go](../../cmd/nsicon-gui/page.go) | 组合区块，管理搜索结果、空列表和翻页。 |
 | 状态与操作 | [model.go](../../cmd/nsicon-gui/model.go) · [actions.go](../../cmd/nsicon-gui/actions.go) | 维护索引和下载状态，调用共享 Go 核心与桌面系统接口。 |
 
 点击图标卡片的下载按钮后，页面将动作传给后台任务。任务完成后通过 MyGo 主线程更新对应地区的下载状态。已下载数量和按钮随状态变化更新。搜索和切换侧栏会回到第一页。
+
+## 首次使用
+
+没有索引的新资料库会自动显示[欢迎面板](../screenshots/welcome.png)。首次展示时会在资料库目录写入 `.welcome-seen`。选择「稍后再说」或按 Esc 后，可以从空白页重新打开引导。已有索引的资料库直接进入图标库。
+
+首次引导和工具栏的「同步索引」共用[地区选择器](../screenshots/welcome-regions.png)。首次使用中文界面默认选中中国香港，英文界面默认选中美国。后续同步沿用已保存的地区及顺序。地区列表保存在本地，只有点击「开始同步」才会请求索引。同步失败会保留本次选择，可以直接重试。
+
+在项目根目录执行以下命令，使用临时资料库离线渲染中英文引导。
+
+```sh
+cd cmd/nsicon-gui
+NSICON_WELCOME_PREVIEW=../../bin/welcome go test -count=1 -run '^TestWelcomePreview$'
+```
 
 ## 复查布局
 

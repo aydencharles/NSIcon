@@ -42,7 +42,7 @@ cd NSIcon
 | Desktop app | Go 1.27.3+ | `make gui` | `./bin/nsicon-gui -dir ./data` |
 | Command line | Go 1.23+ | `make cli` | `./bin/nsicon sync -regions HK.zh,CN.zh,US.en` |
 
-Region codes pair a market with a language. The example prioritizes Hong Kong (`HK.zh`), then mainland China (`CN.zh`), then the United States (`US.en`).
+The CLI uses region codes that pair a market with a language. The example prioritizes Hong Kong (`HK.zh`), then mainland China (`CN.zh`), then the United States (`US.en`).
 
 > [!IMPORTANT]
 > Each successful sync **replaces the entire catalog** and keeps your downloaded images. Include every region you want to browse. Running `sync` without `-regions` selects only `HK.zh`.
@@ -61,11 +61,12 @@ Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` t
 
 ## Desktop app
 
-1. Click **Sync catalog**, enter `HK.zh,CN.zh,US.en` in priority order, then click **Start sync**.
-2. Select a region in the sidebar. Press <kbd>⌘</kbd> + <kbd>F</kbd> on macOS and search for a name or Title ID, such as `01007EF00011E000`.
-3. Click the **down arrow** to save the JPEG. Click the **green check** to reveal it on disk, or click the Title ID to copy it.
+1. On first launch, click **Choose regions** in the [welcome guide](docs/screenshots/en/welcome.png). Keep the default or [select one or more regions](docs/screenshots/en/welcome-regions.png) by name. If you select several, choose a **Preferred region**. Click **Start sync**.
+2. When the catalog is ready, click **Browse icons**. To change regions later, click **Sync catalog**.
+3. Select a region in the sidebar. Press <kbd>⌘</kbd> + <kbd>F</kbd> on macOS and search for a name or Title ID, such as `01007EF00011E000`.
+4. Click the **down arrow** to save the JPEG. Click the **green check** to reveal it on disk, or click the Title ID to copy it.
 
-| Choose regions in priority order | Compare Hong Kong and US artwork for the same Title ID |
+| Choose regions and a preferred version | Compare Hong Kong and US artwork for the same Title ID |
 | :---: | :---: |
 | [![Sync dialog with three regions](docs/screenshots/en/sync.png)](docs/screenshots/en/sync.png) | [![Two downloaded editions of Breath of the Wild](docs/screenshots/en/regions.png)](docs/screenshots/en/regions.png) |
 

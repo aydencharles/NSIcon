@@ -42,10 +42,10 @@ cd NSIcon
 | 桌面端 | Go 1.27.3+ | `make gui` | `./bin/nsicon-gui -dir ./data` |
 | 命令行 | Go 1.23+ | `make cli` | `./bin/nsicon sync -regions HK.zh,CN.zh,US.en` |
 
-地区代码由市场和语言组成。示例依次优先选用港区（`HK.zh`）、国行（`CN.zh`）和美区（`US.en`）的图标。
+命令行使用的地区代码由市场和语言组成。示例依次优先选用港区（`HK.zh`）、国行（`CN.zh`）和美区（`US.en`）的图标。
 
 > [!IMPORTANT]
-> 每次同步成功后都会**替换整份索引**，已下载的原图会保留。请一次填入需要的所有地区。直接运行 `sync` 而不指定 `-regions` 时，只同步港区 `HK.zh`。
+> 每次同步成功后都会**替换整份索引**，已下载的原图会保留。请一次选好需要的所有地区。直接运行 `sync` 而不指定 `-regions` 时，只同步港区 `HK.zh`。
 
 ## 界面语言
 
@@ -61,13 +61,14 @@ cd NSIcon
 
 ## 桌面端
 
-1. 点击**同步索引**，按优先级输入 `HK.zh,CN.zh,US.en`，再点击**开始同步**。
-2. 在侧栏选择地区，搜索游戏名称或 Title ID，例如 `01007EF00011E000`。在 macOS 上可按 <kbd>⌘</kbd> + <kbd>F</kbd> 聚焦搜索框。
-3. 点击**向下箭头**保存原图，点击**绿色对勾**定位本地文件。点击 Title ID 即可复制。
+1. 首次打开时，在[欢迎面板](docs/screenshots/welcome.png)点击**选择地区**。可以沿用默认地区，也可以直接[点选地区卡片](docs/screenshots/welcome-regions.png)。多选时，用**优先显示**指定首选地区，再点击**开始同步**。
+2. 同步完成后，点击**浏览图标**。以后想更改地区，点击工具栏的**同步索引**即可。
+3. 在侧栏选择地区，搜索游戏名称或 Title ID，例如 `01007EF00011E000`。在 macOS 上可按 <kbd>⌘</kbd> + <kbd>F</kbd> 聚焦搜索框。
+4. 点击**向下箭头**保存原图，点击**绿色对勾**定位本地文件。点击 Title ID 即可复制。
 
-| 按优先级设置同步地区 | 对比同一 Title ID 的港区与美区原图 |
+| 点选地区和优先显示的版本 | 对比同一 Title ID 的港区与美区原图 |
 | :---: | :---: |
-| [![同步索引弹窗，已填写港区、国行和美区](docs/screenshots/sync.png)](docs/screenshots/sync.png) | [![已下载的《塞尔达传说 旷野之息》港区和美区图标](docs/screenshots/regions.png)](docs/screenshots/regions.png) |
+| [![同步索引弹窗，已选中港区、国行和美区](docs/screenshots/sync.png)](docs/screenshots/sync.png) | [![已下载的《塞尔达传说 旷野之息》港区和美区图标](docs/screenshots/regions.png)](docs/screenshots/regions.png) |
 
 **全部图标**按 Title ID 去重。**已下载**只展示当前索引中能匹配到的本地图片，同一游戏的不同地区版本会分别显示。浏览尚未缓存的预览图需要联网。
 
