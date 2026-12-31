@@ -1,56 +1,167 @@
-# NS Game Icon Downloader
+<h1 align="center">
+  <img src="docs/nsicon.svg" width="64" height="64" alt=""><br>
+  NSIcon
+</h1>
 
-按 Title ID 检索、下载任天堂 eShop 的原始 JPEG。数据来自 [TitleDB](https://github.com/blawar/titledb) 的各地区索引，图片来自 `img-eshop.cdn.nintendo.net`。图标是 eShop 商店图，可能和主机 HOME 菜单图不同。实现细节见[架构说明](docs/architecture.md)。
+<p align="center">
+  Find Nintendo Switch games by name or Title ID and save original eShop icons from Nintendo’s CDN.
+</p>
 
-## 快速开始
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-在项目根目录运行。CLI 只需 Go 1.23 或更高版本。
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#language">Language</a> ·
+  <a href="#desktop-app">Desktop app</a> ·
+  <a href="#command-line">Command line</a> ·
+  <a href="#storage">Storage</a> ·
+  <a href="#development">Development</a>
+</p>
+
+![NSIcon library with game artwork, Title IDs, region labels and download buttons](docs/screenshots/en/library.png)
+
+Browse artwork in the **native desktop app** or use the **Go CLI** to export Title IDs and download icons in batches. Both share a local catalog built from [TitleDB](https://github.com/blawar/titledb).
+
+- **Keep the original JPEG.** NSIcon validates each image from `img-eshop.cdn.nintendo.net` and saves the bytes without resizing or re-encoding.
+- **Collect regional variants.** Save different artwork for the same Title ID in separate region folders.
+- **Repeat a download safely.** NSIcon skips valid files and downloads missing or damaged images again.
+
+## Quick start
+
+Clone the repository and run the commands below from its root. You only need to build the interface you plan to use.
 
 ```sh
-make cli
-# 同步港区、国行和美区，顺序决定默认选图优先级
-./bin/nsicon sync -regions HK.zh,CN.zh,US.en
-
-# 搜索并导出
-./bin/nsicon list -query 薩爾達
-./bin/nsicon list -region US.en -query Zelda -json
-./bin/nsicon list -limit 0 -json > titles.json
-
-# 按 ID 下载。选项须放在 ID 之前
-./bin/nsicon download 01007EF00011E000 0100E8C00F506000
-./bin/nsicon download -region US.en 01007EF00011E000
-
-# 先试下载前 10 项
-./bin/nsicon download -all -limit 10 -jobs 4
+git clone https://github.com/aydencharles/NSIcon.git
+cd NSIcon
 ```
 
-- `sync` 默认只同步 `HK.zh`。每次成功同步会**替换整份索引**，已下载图片保留。可以使用 `-from /path/to/titledb` 从包含对应地区 JSON 的目录导入。
-- `list` 默认最多 20 条，`-limit 0` 返回全部。输出列依次为 Title ID、地区、名称、原图链接。关键词匹配忽略英文大小写，不转换简繁。搜索结果显示匹配关键词的地区版本，下载该版本时请显式传 `-region`。
-- `download -all` 每个 ID 下载一个版本。全量可能占用数十 GB 空间和流量。按区完整保存时，对每个已同步地区分别运行 `download -all -region HK.zh` 等命令。并发默认 4，可选 1 至 12。
-- 重复运行会跳过可正常解码的 JPEG，损坏的图片自动重下。中断后可以重跑同一命令，未完成的单张图片从头下载。加 `-force` 可刷新已有原图。部分失败会返回非零退出码。
-- 各命令均接受 `-dir`，默认使用当前目录下的 `data`。索引位于 `data/catalog.json`，原图示例为 `data/icons/HK.zh/01007EF00011E000.jpg`。
-- 仅收录符合 `0100…000` 格式的 16 位基础应用 Title ID 和有效的指定 CDN JPEG 地址。缺失数据、其他图片域名和 Switch 2 专用 ID 会被过滤。索引中可能含试玩版和非游戏应用。
+| Interface | Requirements | Build | Run |
+| --- | --- | --- | --- |
+| Desktop app | Go 1.27.3+ | `make gui` | `./bin/nsicon-gui -dir ./data` |
+| Command line | Go 1.23+ | `make cli` | `./bin/nsicon sync -regions HK.zh,CN.zh,US.en` |
 
-## MyGo 原生桌面端
+Region codes pair a market with a language. The example prioritizes Hong Kong (`HK.zh`), then mainland China (`CN.zh`), then the United States (`US.en`).
 
-使用 [MyGo](https://github.com/egoist/mygo) v1.0.0-beta.19 的原生 UI，构建需要 Go 1.27.3 或更高版本。启用 Go 工具链自动选择时可按模块要求下载。GUI 模块在 `cmd/nsicon-gui`。图标使用 [Kubai Icons v0.40.0 本地适配版](third_party/kubai-mygo/README.md)，构建时需保留 `third_party/kubai-mygo` 目录。
+> [!IMPORTANT]
+> Each successful sync **replaces the entire catalog** and keeps your downloaded images. Include every region you want to browse. Running `sync` without `-regions` selects only `HK.zh`.
+
+## Language
+
+Select **English**, **简体中文** or **System default** under **Language** in the desktop sidebar. The app remembers your choice. Use `-lang` to override the language for one run.
 
 ```sh
-make gui
-./bin/nsicon-gui -dir ./data
+./bin/nsicon -lang en list -h
+./bin/nsicon list -lang zh-CN -h
+./bin/nsicon-gui -lang en
+```
 
-# macOS 本地打包与启动
+Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` takes priority. Otherwise the CLI checks `LC_ALL`, `LC_MESSAGES` and `LANG` in order and falls back to English. Changing the interface language leaves game names, regional artwork, JSON and TSV exports unchanged.
+
+## Desktop app
+
+1. Click **Sync catalog**, enter `HK.zh,CN.zh,US.en` in priority order, then click **Start sync**.
+2. Select a region in the sidebar. Press <kbd>⌘</kbd> + <kbd>F</kbd> on macOS and search for a name or Title ID, such as `01007EF00011E000`.
+3. Click the **down arrow** to save the JPEG. Click the **green check** to reveal it on disk, or click the Title ID to copy it.
+
+| Choose regions in priority order | Compare Hong Kong and US artwork for the same Title ID |
+| :---: | :---: |
+| [![Sync dialog with three regions](docs/screenshots/en/sync.png)](docs/screenshots/en/sync.png) | [![Two downloaded editions of Breath of the Wild](docs/screenshots/en/regions.png)](docs/screenshots/en/regions.png) |
+
+**All icons** shows one result per Title ID. **Downloaded** shows each saved regional variant that matches the current catalog. Browsing uncached previews requires a network connection.
+
+<details>
+<summary><strong>Build a macOS app bundle</strong></summary>
+
+```sh
 make mac
 open bin/NSIcon.app
 ```
 
-双击 `bin/NSIcon.app` 也可启动。项目内的应用默认与 CLI 共用项目的 `data`。把应用移到「应用程序」后默认使用 `~/Library/Application Support/NSIcon/data`，原有文件不会自动迁移。本地构建只有临时签名，未做分发公证。
+The local build is ad hoc signed and has not been notarized. The app in `bin/` shares the project’s `data/` folder. Moving it to `/Applications` changes its default folder to `~/Library/Application Support/NSIcon/data`. Existing files stay in the project.
 
-首次使用可点「同步索引」。从侧栏选择全部、已下载或单个地区，按 ⌘F 搜索游戏名称或 Title ID。每页显示 10 张预览，浏览未下载图片会使用网络。点击 Title ID 复制，点击向下箭头保存原图，点击绿色对勾定位本地文件。批量下载和强制刷新使用 CLI。
+</details>
 
-「全部图标」按 Title ID 去重。「已下载」显示当前索引内能匹配到的本地图片，不同地区版本分别计数。若从 CLI 更新了索引或下载了图片，请重启 GUI 刷新。详见[设计稿与组件说明](docs/design/README.md)。
+## Command line
 
-## 验证
+### Find and download an icon
+
+After the initial sync, search the US catalog and download *The Legend of Zelda: Breath of the Wild* from two regions. You can pass multiple space-separated Title IDs after the flags.
+
+```sh
+./bin/nsicon list -region US.en -query Zelda -limit 5
+./bin/nsicon download -region US.en 01007EF00011E000
+./bin/nsicon download -region HK.zh 01007EF00011E000
+```
+
+Both downloads use the same Title ID. The region determines which JPEG you get. Without `-region`, NSIcon picks the first matching version in sync order for each ID. To download the exact version shown in a search, pass its region to `download`.
+
+### Export Title IDs and image URLs
+
+```sh
+./bin/nsicon list -limit 0 -json > titles.json
+./bin/nsicon list -region US.en -query 01007EF00011E000 -json
+```
+
+By default, `list` prints up to 20 tab-separated rows with the Title ID, region, name and image URL. The first command uses `-limit 0` to export all matches, with one JSON object per Title ID. The second looks up a single US title. Here’s the result, formatted for readability.
+
+```json
+[
+  {
+    "id": "01007EF00011E000",
+    "name": "The Legend of Zelda™: Breath of the Wild",
+    "iconUrl": "https://img-eshop.cdn.nintendo.net/i/d3c210e61e8487200fc4c344987243a60257838187a69a6a81c42d7447d5d192.jpg",
+    "region": "US.en"
+  }
+]
+```
+
+### Download in batches
+
+Try ten icons with four concurrent downloads.
+
+```sh
+./bin/nsicon download -all -limit 10 -jobs 4
+```
+
+> [!WARNING]
+> Omitting `-limit` with `download -all` downloads one icon per matching Title ID and can consume tens of gigabytes of storage and bandwidth.
+
+| Task | Option |
+| --- | --- |
+| Save every variant across regions | Run `download -all -region HK.zh` once per synced region, changing the region code each time. |
+| Control concurrency | `-jobs` accepts 1–12 and defaults to 4. |
+| Recover from an interruption | Rerun the command. Incomplete images restart from the beginning. Any failed downloads produce a nonzero exit code. |
+| Refresh existing files | Add `-force` to `download`. |
+| Import local TitleDB files | Use `sync -regions HK.zh,US.en -from /path/to/titledb` with `HK.zh.json` and `US.en.json` in that directory. |
+
+## Storage
+
+The CLI and desktop executable default to `./data`. Set `-dir` on each command to share a different folder. Restart the desktop app after updating the catalog or files through the CLI.
+
+```text
+data/
+├── catalog.json
+└── icons/
+    ├── HK.zh/
+    │   └── 01007EF00011E000.jpg
+    └── US.en/
+        └── 01007EF00011E000.jpg
+```
+
+<details>
+<summary><strong>Why is a title missing or its artwork different?</strong></summary>
+
+- Search matches part of a name or Title ID, ignores case and preserves the distinction between Simplified and Traditional Chinese. Try the Title ID if the localized name differs.
+- NSIcon requires a 16-digit hexadecimal base application ID matching `0100…000` and a supported Nintendo CDN JPEG URL. It skips Switch 2-only IDs and entries without a valid URL. Demos and non-game apps may appear.
+- eShop artwork can differ from the icon on the console’s HOME Menu.
+
+</details>
+
+## Development
+
+The CLI uses the Go standard library. The desktop module in [cmd/nsicon-gui](cmd/nsicon-gui) uses [MyGo](https://github.com/egoist/mygo) and the bundled [Kubai Icons adapter](third_party/kubai-mygo/README.md). Keep `third_party/kubai-mygo` in place when building the GUI.
 
 ```sh
 make test
@@ -58,4 +169,6 @@ go test -race ./...
 (cd cmd/nsicon-gui && go test -race ./...)
 ```
 
-`make test` 分别检查根模块、GUI 和 Kubai 适配模块。常规测试使用本地样本和模拟 HTTP 响应，不依赖实时 CDN。
+`make test` runs tests and `go vet` across all three modules. Tests use fixtures and mock HTTP responses, so they do not need a live Nintendo CDN connection.
+
+[Translation catalogs](internal/i18n) · [Architecture](docs/architecture.md) · [UI components and motion](docs/design/README.md)

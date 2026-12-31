@@ -32,3 +32,18 @@ cmd/nsicon-gui   MyGo UI ──┘   同步、本地文件、下载    解析、
 ## 桌面界面
 
 [组件分层和设计稿](design/README.md)记录了 MyGo 的样式、原子组件、组合组件、页面区块和状态管理。桌面端按地区与 ID 识别本地文件，允许同一个 ID 的多个地区版本同时出现在「已下载」中。
+
+## 国际化
+
+```text
+cmd/nsicon ───────┬── internal/command ── internal/i18n ─┐
+cmd/nsicon-gui ───┘                                      ├── internal/problem
+                      internal/library ── internal/catalog ┘
+```
+
+- `internal/problem` 定义错误代码、参数和底层原因，支持 `errors.Is` 和 `errors.As`。索引和下载模块不读取界面语言，也不依赖翻译资源。HTTP 状态、文件路径和第三方错误详情保留原文。
+- `internal/i18n` 将 [en.json](../internal/i18n/en.json) 和 [zh-CN.json](../internal/i18n/zh-CN.json) 编译进二进制。语言由调用方传入，同一进程中的多个调用可以独立渲染。缺少翻译时回退英文，未知地区显示原代码。
+- `internal/command` 统一处理两个入口的语言参数和帮助信息。CLI 按每次调用选择语言，数据导出直接使用 TitleDB 记录。
+- MyGo 负责桌面端的系统语言匹配和偏好保存。[language.go](../cmd/nsicon-gui/language.go) 把窗口语言绑定到文案，侧栏状态保存固定标识，状态提示保留事件和原始参数。切换语言无需重建视图、重新同步或重新执行下载。
+
+新增文案时，在两个 JSON 中添加同名键，保持格式占位符的类型和顺序一致。业务错误使用 `problem.Code` 和对应的 `error.*` 键。新增语言时，注册资源与语言标签，补充 MyGo 语言选项和 macOS 的 `CFBundleLocalizations`，再运行 `make test`。
