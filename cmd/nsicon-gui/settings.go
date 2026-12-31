@@ -54,7 +54,7 @@ func (d *desktop) settingsDialog() {
 				})
 			})
 			ui.Box().Style(s.Width(1), s.Height(s.Fill), s.Background(border))
-			ui.Column().Style(stretch, s.Height(s.Fill), s.Padding(23, 28, 20), s.Gap(24)).Children(func() {
+			ui.Column().DragWindow().Style(stretch, s.Height(s.Fill), s.Padding(23, 28, 20), s.Gap(24)).Children(func() {
 				ui.Row().Style(row).Children(func() {
 					ui.Text(func() string { return locale(d.window).T(active.Get()) }).Style(heading, stretch, s.FontSize(26)).ContentTransition(fadeText)
 					closeButton(tr("settings.close"), func() { d.settingsOpen.Set(false) })

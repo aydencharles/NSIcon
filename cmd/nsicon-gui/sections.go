@@ -59,7 +59,7 @@ func (d *desktop) sidebar() {
 func (d *desktop) header() {
 	ui.Row().Style(row, s.Padding(43, 0, 20), s.NoShrink(true)).Children(func() {
 		title := func() string { return scopeName(d.window, d.scope.Get()) }
-		ui.Text(title).ContentTransition(fadeText).Style(heading, stretch, s.MinWidth(232)).DragWindow()
+		ui.Text(title).ContentTransition(fadeText).Style(heading, stretch, s.MinWidth(232))
 		ui.Box().Style(s.Width(290), s.MinWidth(160), s.Shrink(1)).Children(func() { searchInput(d.query) })
 		actionButton(tr("gui.folder"), folderIcon, false, d.openFolder)
 		actionButton(tr("gui.sync"), refreshIcon, true, func() { d.openSetup(false) }).Disabled(d.busy)

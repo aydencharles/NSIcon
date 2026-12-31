@@ -26,7 +26,8 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(paper), s.TextColor(ink), s.FontSize(14)).Children(func() {
 		d.sidebar()
 		ui.Box().Style(s.Width(1), s.Height(s.Fill), s.Background(border))
-		ui.Column().Style(stretch, s.Height(s.Fill), s.PaddingX(gutter)).Children(func() {
+		// Passive content moves the window. MyGo gives controls first chance at a press.
+		ui.Column().DragWindow().Style(stretch, s.Height(s.Fill), s.PaddingX(gutter)).Children(func() {
 			d.header()
 			ui.Dynamic(d.results)
 		})
