@@ -22,7 +22,7 @@
 
 ![NSIcon library with game artwork, Title IDs, region labels and download buttons](docs/screenshots/en/library.png)
 
-Browse artwork in the **native desktop app** or use the **Go CLI** to export Title IDs and download icons in batches. Both share a local catalog built from [TitleDB](https://github.com/blawar/titledb).
+Browse and download icons in batches with the **native desktop app**. The **Go CLI** also supports batch downloads and Title ID exports. Both share a local catalog built from [TitleDB](https://github.com/blawar/titledb).
 
 - **Keep the original JPEG.** NSIcon validates each image from `img-eshop.cdn.nintendo.net` and saves the bytes without resizing or re-encoding.
 - **Collect regional variants.** Save different artwork for the same Title ID in separate region folders.
@@ -81,6 +81,14 @@ If a background sync fails, you can keep using the previous catalog. Click **Try
 | Background sync in the sidebar | Retry a failed sync |
 | :---: | :---: |
 | [![Sidebar showing the second of three regions syncing](docs/screenshots/en/sync-progress.png)](docs/screenshots/en/sync-progress.png) | [![Sync failure dialog with Cancel and Try again buttons](docs/screenshots/en/sync-error.png)](docs/screenshots/en/sync-error.png) |
+
+### Select multiple icons
+
+1. Click **Select** in the toolbar, then click game cards or use **Select page**. Saved icons and pending downloads are skipped.
+2. Browse other pages, search or switch regions to add more icons. Your selection stays intact, so you can include several regional editions of the same game.
+3. Click **Download selected** to queue the icons in selection order. **Clear selection** lets you start over. Press <kbd>Esc</kbd> to exit without downloading.
+
+[![Two icons selected for download and saved icons dimmed](docs/screenshots/en/batch.png)](docs/screenshots/en/batch.png)
 
 ### Download center
 

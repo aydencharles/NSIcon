@@ -22,7 +22,7 @@
 
 ![NSIcon 图标库，展示游戏封面、Title ID、地区标签和下载按钮](docs/screenshots/library.png)
 
-用**原生桌面端**浏览和挑选图标，或用 **Go 命令行工具**导出 Title ID、批量下载原图。两者共用一份由 [TitleDB](https://github.com/blawar/titledb) 地区数据生成的本地索引。
+用**原生桌面端**浏览和批量下载图标，或用 **Go 命令行工具**导出 Title ID、批量下载原图。两者共用一份由 [TitleDB](https://github.com/blawar/titledb) 地区数据生成的本地索引。
 
 - **保留原图**。校验来自 `img-eshop.cdn.nintendo.net` 的 JPEG 后直接保存，不缩放、不重新编码。
 - **按地区分开保存**。同一 Title ID 的港区、美区等版本可以共存，方便对比不同地区的封面。
@@ -81,6 +81,14 @@ cd NSIcon
 | 在侧栏查看同步进度 | 在弹窗中重试 |
 | :---: | :---: |
 | [![侧栏显示正在同步第 2 个地区，共 3 个地区](docs/screenshots/sync-progress.png)](docs/screenshots/sync-progress.png) | [![同步失败弹窗提供取消和重试按钮](docs/screenshots/sync-error.png)](docs/screenshots/sync-error.png) |
+
+### 多选下载
+
+1. 点击工具栏的**多选**，逐个勾选游戏卡片，或点击**全选本页**。已保存和已排队的图标会自动跳过。
+2. 翻页、搜索或切换地区时，已选图标会保留。可以同时选中同一游戏的不同地区版本。
+3. 点击**下载所选**，图标会按勾选顺序加入下载中心。想重新挑选时，点击**清空选择**。按 <kbd>Esc</kbd> 可退出多选，不会开始下载。
+
+[![多选模式下已勾选两张图标，已保存的图标显示为灰色](docs/screenshots/batch.png)](docs/screenshots/batch.png)
 
 ### 下载中心
 
