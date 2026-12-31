@@ -25,6 +25,7 @@ type desktop struct {
 	db           *ui.Signal[*catalog.Catalog]
 	saved        *ui.Signal[*downloads]
 	busy, modal  *ui.Signal[bool]
+	guided       bool
 	status       *ui.Signal[*notice]
 	scope, query *ui.Signal[string]
 	language     languageChoice

@@ -56,17 +56,18 @@ func TestLiveLanguage(t *testing.T) {
 	tt.Advance(time.Second)
 	contains("共 12 个图标")
 	contains("Game 11")
-	contains("同步失败 · US.en：没有找到")
+	contains("美国同步失败")
 	if tt.HasText("Other") || tt.HasText("All icons") || builds != 1 {
 		t.Fatalf("view lost state %d: %q", builds, tt.Texts())
 	}
 	click("同步索引")
-	tt.Type(",US.en")
-	click("开始同步")
-	contains("地区无效或重复")
+	click("美国 · 英语")
+	contains("已选 1")
 	tt.SetLocale("en")
-	contains("Invalid or duplicate region")
-	contains("HK.zh,US.en,US.en")
+	contains("Selected (1)")
+	if tt.Checked("United States · English") || !tt.Checked("Hong Kong · Traditional Chinese") {
+		t.Fatal("selection changed with language")
+	}
 	click("Cancel")
 	click("Previous page")
 	contains("Game 00")

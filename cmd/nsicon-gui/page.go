@@ -13,10 +13,11 @@ import (
 func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw artwork, language languageChoice) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ui.OnCleanup(cancel)
+	first := len(initial.Entries) == 0 && firstVisit(lib.Dir)
 	d := &desktop{
 		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, language: language,
 		db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
-		busy: ui.NewSignal(false), modal: ui.NewSignal(false),
+		busy: ui.NewSignal(false), modal: ui.NewSignal(first), guided: first,
 		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
 	}
 	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(paper), s.TextColor(ink), s.FontSize(14)).Children(func() {
@@ -51,8 +52,19 @@ func (d *desktop) results() {
 			message = "gui.noDownloads"
 		}
 		ui.Column().Style(stretch, s.Align(s.Center), s.Justify(s.Center), s.Gap(14)).Children(func() {
+			if len(db.Entries) == 0 && d.modal.Get() {
+				return
+			}
+			if len(db.Entries) == 0 && d.busy.Get() {
+				ui.Spinner().Label(tr("gui.busy")).Style(s.Width(36), s.Height(36), s.TextColor(red))
+				ui.Text(d.statusText).Style(s.FontSize(16), s.TextColor(secondary))
+				return
+			}
 			standaloneIcon(gridIcon, 42, stroke)
 			ui.Text(tr(message)).Style(s.FontSize(16), s.TextColor(secondary))
+			if len(db.Entries) == 0 {
+				actionButton(tr("welcome.reopen"), nil, false, func() { d.openSetup(true) }).Disabled(d.busy)
+			}
 		})
 		d.footer(0, 0, 0, nil)
 		return

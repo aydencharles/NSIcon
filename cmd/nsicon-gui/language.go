@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"nsicon/internal/i18n"
+	"nsicon/internal/problem"
 )
 
 // Read the window locale inside bindings. MyGo can then update labels in
@@ -25,7 +26,7 @@ func scopeName(window *ui.Context, key string) string {
 	case downloaded:
 		return l.T("gui.downloaded")
 	default:
-		return l.Region(key)
+		return localStore(l, key).place
 	}
 }
 
@@ -46,6 +47,17 @@ func (d *desktop) statusText() string {
 		return ""
 	}
 	l := locale(d.window)
+	if code, ok := msg.value.(string); ok && msg.key == "gui.syncing" {
+		return l.T(msg.key, localStore(l, code).String())
+	}
+	if msg.key == "gui.syncFailed" {
+		if failure, ok := msg.value.(*problem.Error); ok && failure.Code == problem.RegionSync && len(failure.Args) > 0 {
+			if code, ok := failure.Args[0].(string); ok {
+				return l.T("stores.failed", localStore(l, code).place)
+			}
+		}
+		return l.T("stores.saveFailed")
+	}
 	if msg.value == nil {
 		return l.T(msg.key)
 	}
@@ -53,6 +65,15 @@ func (d *desktop) statusText() string {
 		return l.T(msg.key, l.Error(err))
 	}
 	return l.T(msg.key, msg.value)
+}
+
+func (d *desktop) statusDetail() string {
+	if msg := d.status.Get(); msg != nil && msg.key == "gui.syncFailed" {
+		if err, ok := msg.value.(error); ok {
+			return locale(d.window).Error(err)
+		}
+	}
+	return d.statusText()
 }
 
 // MyGo names Simplified Chinese by script. Keep platform-specific tags

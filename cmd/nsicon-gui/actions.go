@@ -26,10 +26,14 @@ func (d *desktop) copyID(id string) {
 	d.notify("gui.copied", id)
 }
 
-func (d *desktop) sync(regions string) {
+func (d *desktop) sync(regions []string, done func(error)) {
+	if d.busy.Peek() {
+		return
+	}
 	d.busy.Set(true)
+	d.notify("gui.syncing", regions[0])
 	go func() {
-		c, err := d.lib.Sync(d.ctx, regions, "", func(region string) {
+		c, err := d.lib.Sync(d.ctx, strings.Join(regions, ","), "", func(region string) {
 			d.window.Post(func() { d.notify("gui.syncing", region) })
 		})
 		var files *downloads
@@ -38,6 +42,7 @@ func (d *desktop) sync(regions string) {
 		}
 		d.window.Post(func() {
 			d.busy.Set(false)
+			defer done(err)
 			if err != nil {
 				d.notify("gui.syncFailed", err)
 				return
@@ -46,7 +51,7 @@ func (d *desktop) sync(regions string) {
 			d.query.Set("")
 			d.db.Set(c)
 			d.saved.Set(files)
-			d.notify("gui.complete", strings.Join(c.Regions, " / "))
+			d.notify("gui.complete", nil)
 		})
 	}()
 }
