@@ -74,7 +74,13 @@ Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` t
 
 ### Catalog status
 
-The card below **Settings** shows the current region during a sync and the time since the last successful update afterwards. Click **Catalog synced** to see [catalog details](docs/screenshots/en/index.png), manage regions or sync again. If an update fails, the previous catalog stays available. Click **Sync failed** to retry the same regions in the same order.
+The card below **Settings** shows the current region during a sync and the time since the last successful update afterwards. Click **Catalog synced** to see [catalog details](docs/screenshots/en/index.png), manage regions or sync again.
+
+If a background sync fails, you can keep using the previous catalog. Click **Try again** in the dialog to retry the same regions in the same order. If you dismiss the dialog, click **Sync failed** in the sidebar to retry.
+
+| Background sync in the sidebar | Retry a failed sync |
+| :---: | :---: |
+| [![Sidebar showing the second of three regions syncing](docs/screenshots/en/sync-progress.png)](docs/screenshots/en/sync-progress.png) | [![Sync failure dialog with Cancel and Try again buttons](docs/screenshots/en/sync-error.png)](docs/screenshots/en/sync-error.png) |
 
 ### Download center
 
