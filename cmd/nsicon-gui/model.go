@@ -25,6 +25,7 @@ type desktop struct {
 	db           *ui.Signal[*catalog.Catalog]
 	saved        *ui.Signal[*downloads]
 	center       *downloadCenter
+	batch        *batchSelection
 	attempt      *ui.Signal[*syncAttempt]
 	busy         *ui.Memo[bool]
 	modal        *ui.Signal[bool]
@@ -69,7 +70,9 @@ func scanSaved(lib *library.Library, db *catalog.Catalog) *downloads {
 	return found
 }
 
-func (saved *downloads) has(e catalog.Entry) bool { return saved.paths[e.Region+"/"+e.ID] }
+func iconKey(e catalog.Entry) string { return e.Region + "/" + e.ID }
+
+func (saved *downloads) has(e catalog.Entry) bool { return saved.paths[iconKey(e)] }
 
 func (saved *downloads) search(q string) []catalog.Entry {
 	q = strings.ToLower(strings.TrimSpace(q))

@@ -61,7 +61,7 @@ func TestStandaloneDockIcon(t *testing.T) {
 }
 
 func TestNativeIconMotion(t *testing.T) {
-	for _, glyph := range []*line.Icon{gridIcon, trayIcon, globeIcon, folderIcon, refreshIcon, downIcon, checkIcon, leftIcon, rightIcon} {
+	for _, glyph := range []*line.Icon{gridIcon, batchIcon, trayIcon, globeIcon, folderIcon, refreshIcon, downIcon, checkIcon, leftIcon, rightIcon} {
 		t.Run(glyph.Name(), func(t *testing.T) {
 			builds := 0
 			tt := ui.NewTester(func() {

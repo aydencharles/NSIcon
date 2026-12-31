@@ -78,9 +78,10 @@ func (d *desktop) downloadDialog() {
 				})
 				return
 			}
-			ui.ScrollView().Style(stretch).Children(func() {
-				ui.For(c.ordered, func(job *downloadJob) *downloadJob { return job }, d.downloadRow)
-			})
+			// Mount only visible thumbnails, even for multi-page batches.
+			ui.List(c.ordered, func(job *downloadJob) *downloadJob { return job }, func(job *downloadJob, _ ui.ListRow) {
+				d.downloadRow(job)
+			}).RowHeight(70).RowStyle(s.Padding(0)).Style(stretch)
 		})
 		divider()
 		ui.Row().Style(row).Children(func() {
@@ -111,7 +112,7 @@ func (c *downloadCenter) ordered() []*downloadJob {
 
 func (d *desktop) downloadRow(job *downloadJob) {
 	e := job.entry
-	ui.Row().Style(row, s.Padding(10, 8, 10, 0), s.NoShrink(true)).Children(func() {
+	ui.Row().Style(row, s.Width(s.Fill), s.Padding(10, 8, 10, 0), s.NoShrink(true)).Children(func() {
 		ui.Box().Style(s.Width(50), s.Height(50)).Children(func() {
 			saved := ui.NewMemo(func() bool { return job.phase.Get() == completed })
 			ui.Dynamic(func() { d.draw(d.lib, e, saved.Get()) })

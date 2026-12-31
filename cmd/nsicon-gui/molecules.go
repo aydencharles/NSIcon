@@ -87,12 +87,16 @@ func navigationButton(label, name func() string, glyph *line.Icon, selected func
 	})
 }
 
+func gameTitle(name string) {
+	ui.Text(name).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.SingleLine(true), s.MarginTop(7)).Tooltip(name)
+}
+
 func gameCard(e catalog.Entry, saved bool, disabled func() bool, art, copyID func(), save func(ui.Point)) {
 	ui.Column().Style(s.MinWidth(0), s.Gap(7), springPose, s.Hover(s.Y(-3))).Children(func() {
 		art()
-		ui.Text(e.Name).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.SingleLine(true), s.MarginTop(7)).Tooltip(e.Name)
+		gameTitle(e.Name)
 		ui.ButtonBase().Label(tr("gui.copy", e.ID)).Tooltip(tr("gui.copyHint")).Style(clickable, s.Justify(s.Start), s.TextColor(secondary), s.Hover(s.TextColor(red))).OnClick(copyID).Children(func() {
-			ui.Text(e.ID).Style(s.SingleLine(true), s.FontSize(12), s.Font("Menlo"), s.FontWeight(s.Regular))
+			ui.Text(e.ID).Style(idStyle)
 		})
 		ui.Row().Style(row, s.PaddingRight(5), s.MarginTop(2)).Children(func() {
 			badge(e.Region)

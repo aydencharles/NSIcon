@@ -19,7 +19,7 @@ func view(lib *library.Library, initial *catalog.Catalog, loadErr error, draw ar
 	d := &desktop{
 		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, options: options,
 		settingsOpen: ui.NewSignal(false), settingsErr: ui.NewSignal[error](nil), pageSize: ui.NewSignal(options.prefs.PageSize),
-		center: newDownloadCenter(), db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
+		center: newDownloadCenter(), batch: newBatchSelection(), db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
 		attempt: ui.NewSignal[*syncAttempt](nil), modal: ui.NewSignal(first), guided: first,
 		indexAlert: ui.NewSignal(loadErr != nil), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
 	}
@@ -58,6 +58,7 @@ func (d *desktop) results() {
 		results = db.Select(region, q)
 	}
 	if len(results) == 0 {
+		d.batchBar(nil)
 		message := "gui.noMatch"
 		if len(db.Entries) == 0 {
 			message = "gui.empty"
@@ -83,7 +84,9 @@ func (d *desktop) results() {
 	ui.Dynamic(func() {
 		n := page.Get()
 		start := (n - 1) * pageSize
-		d.gallery(results[start:min(start+pageSize, len(results))])
+		items := results[start:min(start+pageSize, len(results))]
+		d.batchBar(items)
+		d.gallery(items)
 		d.footer(len(results), n, pages, page.Set)
 	})
 }

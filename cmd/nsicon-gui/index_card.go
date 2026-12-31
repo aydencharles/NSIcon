@@ -179,7 +179,7 @@ func indexStatusTile(phase indexPhase) {
 		} else {
 			standaloneIcon(glyph, 20, fg)
 		}
-	}).Style(indexTileMotion)
+	}).Style(tileMotion)
 }
 
 func (d *desktop) indexDetails(open *ui.Signal[bool]) {

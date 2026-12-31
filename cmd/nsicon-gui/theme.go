@@ -29,6 +29,7 @@ var (
 	row        = s.Of(s.Align(s.Center), s.Gap(gap))
 	stretch    = s.Of(s.Grow(1), s.MinWidth(0))
 	muted      = s.Of(s.FontSize(13), s.TextColor(secondary), s.SingleLine(true))
+	idStyle    = s.Of(s.SingleLine(true), s.FontSize(12), s.Font("Menlo"), s.FontWeight(s.Regular))
 	heading    = s.Of(s.FontSize(28), s.FontWeight(s.Bold), s.SingleLine(true))
 	cover      = s.Of(s.Width(s.Fill), s.AspectRatio(1), s.Radius(artRadius))
 	clickable  = s.Of(controlMotion, s.Cursor(s.CursorPointer), s.Pressed(s.Opacity(0.68)), s.Disabled(s.Opacity(0.45), s.Cursor(s.CursorDefault)))

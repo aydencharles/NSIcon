@@ -45,10 +45,19 @@ func (d *desktop) sidebar() {
 func (d *desktop) header() {
 	ui.Row().Style(row, s.Padding(43, 0, 20), s.NoShrink(true)).Children(func() {
 		title := func() string { return scopeName(d.window, d.scope.Get()) }
-		ui.Text(title).ContentTransition(fadeText).Style(heading, stretch, s.MinWidth(232))
+		ui.Text(title).ContentTransition(fadeText).Style(heading, stretch, s.MinWidth(143)).Tooltip(title)
 		ui.Box().Style(s.Width(290), s.MinWidth(160), s.Shrink(1)).Children(func() { searchInput(d.query) })
-		actionButton(tr("gui.folder"), folderIcon, false, d.openFolder)
-		actionButton(tr("gui.sync"), refreshIcon, true, func() { d.openSetup(false) }).Disabled(d.syncBlocked)
+		ui.Dynamic(func() {
+			if d.batch.active.Get() {
+				d.batchActions()
+				return
+			}
+			actionButton(tr("gui.folder"), folderIcon, false, d.openFolder)
+			ui.Show(func() bool { return d.total.Get() > 0 && d.scope.Get() != downloaded }, func() {
+				actionButton(tr("batch.select"), batchIcon, false, func() { d.batch.active.Set(true) }).Disabled(d.busy)
+			})
+			actionButton(tr("gui.sync"), refreshIcon, true, func() { d.openSetup(false) }).Disabled(d.syncBlocked)
+		})
 	})
 	divider()
 }
@@ -59,7 +68,12 @@ func (d *desktop) gallery(items []catalog.Entry) {
 	if d.query.Peek() != "" {
 		motion = s.Attr{}
 	}
-	ui.ScrollView().Style(stretch, motion, s.PaddingY(30)).Children(func() {
+	ui.ScrollView().Style(stretch, motion, s.PaddingY(func() float32 {
+		if d.batch.active.Get() {
+			return 12
+		}
+		return 30
+	})).Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(columns, s.Fr(1))), s.GapX(17), s.GapY(31)).Children(func() {
 			for _, e := range items {
 				d.card(e)
@@ -83,6 +97,10 @@ func (d *desktop) card(e catalog.Entry) {
 	local := ui.NewMemo(func() bool { return d.saved.Get().has(e) })
 	ui.Dynamic(func() {
 		saved := local.Get()
+		if d.batch.active.Get() {
+			d.batchCard(e, saved)
+			return
+		}
 		gameCard(e, saved, func() bool { return d.busy.Get() || d.center.pending(e) },
 			func() { d.draw(d.lib, e, saved) },
 			func() { d.copyID(e.ID) },
@@ -90,7 +108,7 @@ func (d *desktop) card(e catalog.Entry) {
 				if saved {
 					mygo.Shell.ShowItemInFolder(d.lib.Path(e))
 				} else if d.enqueue(e) {
-					d.flyDownload(e, source)
+					d.flyDownload(e, source, 1)
 				}
 			},
 		)

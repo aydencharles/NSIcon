@@ -66,7 +66,7 @@ func newDownloadCenter() *downloadCenter {
 }
 
 func (d *desktop) syncBlocked() bool {
-	return d.busy.Get() || d.center.counts.Get().pending > 0
+	return d.busy.Get() || d.batch.active.Get() || d.center.counts.Get().pending > 0
 }
 
 func (c *downloadCenter) pending(e catalog.Entry) bool {
@@ -79,20 +79,52 @@ func (c *downloadCenter) pending(e catalog.Entry) bool {
 	return false
 }
 
-// Only the UI thread changes the queue. Retrying moves that region's job
-// to the back without duplicating it or interrupting other transfers.
 func (d *desktop) enqueue(e catalog.Entry) bool {
-	c := d.center
-	if d.busy.Peek() || c.pending(e) || d.saved.Peek().has(e) {
-		return false
+	return len(d.enqueueMany([]catalog.Entry{e})) > 0
+}
+
+// Publish a whole batch in one update. Preserve the existing queue, replace
+// retryable history, and deduplicate by region and Title ID in selection order.
+func (d *desktop) enqueueMany(entries []catalog.Entry) []catalog.Entry {
+	if d.busy.Peek() || len(entries) == 0 {
+		return nil
 	}
-	jobs := slices.DeleteFunc(slices.Clone(c.jobs.Peek()), func(j *downloadJob) bool {
-		return j.entry.Region == e.Region && j.entry.ID == e.ID
-	})
-	job := &downloadJob{entry: e, phase: ui.NewSignal(queued)}
-	c.jobs.Set(append(jobs, job))
+	c := d.center
+	current := c.jobs.Peek()
+	pending := make(map[string]bool, len(current))
+	for _, job := range current {
+		if phase := job.phase.Peek(); phase == queued || phase == transferring {
+			pending[iconKey(job.entry)] = true
+		}
+	}
+	saved := d.saved.Peek()
+	added := make(map[string]bool, len(entries))
+	var accepted []catalog.Entry
+	for _, e := range entries {
+		key := iconKey(e)
+		if saved.has(e) || pending[key] || added[key] {
+			continue
+		}
+		added[key] = true
+		accepted = append(accepted, e)
+	}
+	if len(accepted) == 0 {
+		return nil
+	}
+	jobs := make([]*downloadJob, 0, len(current)+len(accepted))
+	for _, job := range current {
+		if !added[iconKey(job.entry)] {
+			jobs = append(jobs, job)
+		}
+	}
+	for _, e := range accepted {
+		jobs = append(jobs, &downloadJob{entry: e, phase: ui.NewSignal(queued)})
+	}
+	c.jobs.Set(jobs)
+	// A retry from the download center can claim a selected icon.
+	d.batch.remove(added)
 	d.startNext()
-	return true
+	return accepted
 }
 
 func (d *desktop) startNext() {
@@ -159,7 +191,7 @@ func (d *desktop) recordDownload(e catalog.Entry) {
 	if !slices.Contains(d.db.Peek().Regions, e.Region) {
 		return
 	}
-	files.paths[e.Region+"/"+e.ID] = true
+	files.paths[iconKey(e)] = true
 	files.entries = append(files.entries, e)
 	d.saved.Notify()
 }

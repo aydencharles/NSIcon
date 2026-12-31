@@ -20,6 +20,7 @@ var (
 	gridIcon       = line.LayoutGrid()
 	trayIcon       = line.ImageCheck()
 	centerIcon     = line.Download()
+	batchIcon      = line.ListChecks()
 	globeIcon      = line.Globe()
 	folderIcon     = line.Folder()
 	refreshIcon    = line.Sync()

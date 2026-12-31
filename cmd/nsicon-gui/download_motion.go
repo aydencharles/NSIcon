@@ -13,14 +13,15 @@ import (
 type downloadFlight struct {
 	entry catalog.Entry
 	from  ui.Point
+	count int
 }
 
-func (d *desktop) flyDownload(e catalog.Entry, source ui.Point) {
+func (d *desktop) flyDownload(e catalog.Entry, source ui.Point, count int) {
 	if d.window.Preferences().ReduceMotion {
 		return
 	}
 	c := d.center
-	c.flights.Set(append(slices.Clone(c.flights.Peek()), &downloadFlight{e, source}))
+	c.flights.Set(append(slices.Clone(c.flights.Peek()), &downloadFlight{e, source, count}))
 }
 
 // Keep the animation above the grid and independent of the button's lifetime.
@@ -41,8 +42,12 @@ func (d *desktop) downloadFlights() {
 					return s.Of(s.X(x-24), s.Y(y-24), s.Scale(.78+.46*arc-.48*t), s.Opacity(min(1, (1-t)*9)))
 				})).Children(func() {
 				d.draw(d.lib, f.entry, false)
-				ui.Box().Style(s.Position(s.Absolute), s.Bottom(-3), s.Right(-3), s.Width(21), s.Height(21), s.Radius(11), s.Background(brand), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-					standaloneIcon(downIcon, 15, white)
+				ui.Box().Style(s.Position(s.Absolute), s.Bottom(-3), s.Right(-3), s.MinWidth(21), s.PaddingX(3), s.Height(21), s.Radius(11), s.Background(brand), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					if f.count > 1 {
+						ui.Text(locale(d.window).Number(f.count)).Style(s.FontSize(12), s.FontWeight(s.Semibold), s.TextColor(white))
+					} else {
+						standaloneIcon(downIcon, 15, white)
+					}
 				})
 			})
 			ui.Effect(func() {

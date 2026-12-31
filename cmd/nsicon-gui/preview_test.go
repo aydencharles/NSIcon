@@ -64,7 +64,29 @@ func TestPreview(t *testing.T) {
 	}
 	settle(95)
 	capture("library")
+	click(lang.T("batch.select"))
+	tt.Advance(time.Second)
+	page := db.Select("", "")
+	saved := scanSaved(lib, db)
+	picked := 0
+	for i, e := range page[:min(len(page), pageSize)] {
+		if i%2 == 0 && !saved.has(e) {
+			click(lang.T("batch.item", e.Name, e.Region))
+			picked++
+		}
+	}
+	if picked == 0 {
+		click(lang.T("batch.page"))
+	}
+	tt.MoveTo(ui.Point{X: 500, Y: 25})
+	settle(12)
+	tt.Advance(time.Second)
+	capture("batch")
 	tt.Resize(930, 590)
+	tt.Advance(time.Second)
+	capture("batch-compact")
+	click(lang.T("gui.cancel"))
+	tt.Advance(time.Second)
 	settle(3)
 	click(lang.T("gui.synced"))
 	tt.Advance(650 * time.Millisecond)

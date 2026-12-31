@@ -28,7 +28,7 @@ var (
 		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 235 * time.Millisecond, Ease: easeOut}, Opacity: true, Pose: true}),
 		s.Enter(s.Opacity(0.25), s.Y(9)),
 	)
-	indexTileMotion = s.Of(
+	tileMotion = s.Of(
 		ui.Animate(&ui.Transition{Animation: ui.Animation{Spring: ui.SpringOptions{Duration: 400 * time.Millisecond, Bounce: 0.23}}, Pose: true, Opacity: true}),
 		s.Enter(s.Scale(0.68), s.Opacity(0.25)),
 	)
