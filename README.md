@@ -72,6 +72,12 @@ Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` t
 
 **All icons** shows one result per Title ID. **Downloaded** shows each saved regional variant that matches the current catalog. Browsing uncached previews requires a network connection.
 
+### Download center
+
+Click the down arrow on a game to queue its original icon. The thumbnail flies to **Download center** above Settings, where the badge counts active and queued items. You can keep browsing while the queue runs.
+
+Open the [download center](docs/screenshots/en/downloads.png) to cancel a task, retry a failure or locate a saved file. **Clear finished** removes completed and canceled rows from this session. Your files stay on disk.
+
 ### Settings
 
 Click **Settings** at the bottom of the sidebar or press <kbd>⌘</kbd> + <kbd>,</kbd> on macOS. Changes take effect immediately and are saved automatically.

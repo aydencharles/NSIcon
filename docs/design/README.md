@@ -31,6 +31,19 @@ cd cmd/nsicon-gui
 NSICON_WELCOME_PREVIEW=../../bin/welcome go test -count=1 -run '^TestWelcomePreview$'
 ```
 
+## 下载中心
+
+[下载中心](../../cmd/nsicon-gui/download_center.go)固定在侧栏的设置入口上方。[任务队列](../../cmd/nsicon-gui/downloads.go)按添加顺序逐个保存原图，按地区和 Title ID 防止重复排队。任务记录只存在于当前会话，退出后仍可从「已下载」查看已保存的图标。
+
+[飞入动画](../../cmd/nsicon-gui/download_motion.go)使用 MyGo 的 Timeline，在独立的浮层中将缩略图从按钮中心沿弧线移动到侧栏图标。每个任务有独立的动画，文件提前保存、切换分页或滚动都不会截断动画。开启「减少动态效果」后直接更新角标。
+
+以下命令从已有资料库中读取至少三个不同游戏的本地原图，在临时目录中模拟下载，使用 ffmpeg 导出无声视频。
+
+```sh
+cd cmd/nsicon-gui
+NSICON_DOWNLOAD_PREVIEW=../../bin/download-preview go test -count=1 -run '^TestDownloadPreview$'
+```
+
 ## 设置
 
 [设置面板](../../cmd/nsicon-gui/settings.go)复用主侧栏的导航按钮和弹簧过渡，两个侧栏分别维护选中状态。三种[外观预览](../../cmd/nsicon-gui/appearance.go)由 MyGo 组件绘制。语言沿用 MyGo 的系统偏好，[其余设置](../../cmd/nsicon-gui/preferences.go)通过临时文件和重命名写入用户配置目录下的 `NSIcon/preferences.json`，不同资料库共用。默认跟随系统外观和动效，每页显示 10 个图标。
