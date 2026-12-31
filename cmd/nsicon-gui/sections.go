@@ -36,7 +36,7 @@ func (d *desktop) sidebar() {
 			})
 		})
 		ui.Column().Style(s.Padding(18, 14, 24), s.Gap(6)).Children(func() {
-			d.languagePicker()
+			d.settingsButton()
 			ui.Dynamic(func() {
 				updated := d.db.Get().Updated
 				ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {

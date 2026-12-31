@@ -2,7 +2,6 @@ package main
 
 import (
 	_ "github.com/egoist/mygo/locales/zh-Hans" // Native menus and controls.
-	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"nsicon/internal/i18n"
@@ -87,13 +86,8 @@ func platformTag(l i18n.Locale) string {
 	return "en"
 }
 
-type languageChoice struct {
-	selected string
-	change   func(string)
-}
-
 func (d *desktop) languagePicker() {
-	tag := d.language.selected
+	tag := d.options.language
 	if tag != "" {
 		tag = platformTag(i18n.Match(tag))
 	}
@@ -108,12 +102,13 @@ func (d *desktop) languagePicker() {
 			return locale(d.window).T("gui.system")
 		}
 	}
-	ui.Text(tr("gui.language")).Style(muted)
+
 	ui.SelectNamed(selected, []string{"", "en", simplified}, name).
-		Label(tr("gui.language")).Style(s.Width(s.Fill), s.Height(32), s.FontSize(13), s.Radius(controlRadius), s.MarginBottom(10)).
+		Label(tr("gui.language")).Style(settingSelect).
 		OnChange(func() {
-			if d.language.change != nil {
-				d.language.change(selected.Peek())
+			d.options.language = selected.Peek()
+			if d.options.setLanguage != nil {
+				d.options.setLanguage(selected.Peek())
 			}
 		})
 }

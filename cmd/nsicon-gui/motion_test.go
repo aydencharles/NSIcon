@@ -17,7 +17,7 @@ func motionView(t *testing.T) *ui.Tester {
 		{ID: "0100000000010000", Region: "US.en", Name: "Second"},
 	}}
 	tt := ui.NewTester(func() {
-		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 	}, 930, 590)
 	tt.SetLocale("zh-Hans")
 	t.Cleanup(tt.Close)

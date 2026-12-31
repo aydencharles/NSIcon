@@ -27,7 +27,7 @@ func TestLibraryView(t *testing.T) {
 	tt := ui.NewTester(func() {
 		view(lib, c, nil, func(_ *library.Library, _ catalog.Entry, _ bool) {
 			ui.Box().Style(cover, s.Background(s.Palette.Surface))
-		}, languageChoice{})
+		}, desktopOptions{})
 	}, 1050, 760)
 	tt.SetLocale("zh-Hans")
 	defer tt.Close()
@@ -89,7 +89,7 @@ func TestRegionAndSavedVariants(t *testing.T) {
 		}
 	}
 	tt := ui.NewTester(func() {
-		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 	}, 930, 590)
 	tt.SetLocale("zh-Hans")
 	defer tt.Close()
@@ -159,7 +159,7 @@ func TestDownloadAction(t *testing.T) {
 	e := catalog.Entry{ID: "01007EF00011E000", Region: "HK.zh", Name: "Game", IconURL: "https://img-eshop.cdn.nintendo.net/i/" + strings.Repeat("a", 64) + ".jpg"}
 	db := &catalog.Catalog{Regions: []string{e.Region}, Entries: []catalog.Entry{e}}
 	tt := ui.NewTester(func() {
-		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 	}, 1200, 800)
 	tt.SetLocale("zh-Hans")
 	defer tt.Close()

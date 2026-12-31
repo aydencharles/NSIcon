@@ -32,7 +32,7 @@ func TestPreview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tt := ui.NewTester(func() { view(lib, db, nil, preview, languageChoice{}) }, 1200, 800)
+	tt := ui.NewTester(func() { view(lib, db, nil, preview, desktopOptions{}) }, 1200, 800)
 	lang := i18n.Chinese
 	if tag := os.Getenv("NSICON_PREVIEW_LANG"); tag != "" {
 		lang = i18n.Match(tag)
@@ -71,6 +71,11 @@ func TestPreview(t *testing.T) {
 	capture("sync")
 	click(lang.T("gui.cancel"))
 	tt.Advance(400 * time.Millisecond)
+	click(lang.T("settings.title"))
+	tt.Advance(650 * time.Millisecond)
+	capture("settings")
+	click(lang.T("settings.close"))
+	tt.Advance(400 * time.Millisecond)
 	tt.Resize(1200, 800)
 	click(lang.T("gui.downloaded"))
 	settle(15)
@@ -100,7 +105,7 @@ func TestMotionPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 	const w, h = 1200, 800
-	tt := ui.NewTester(func() { view(lib, db, nil, preview, languageChoice{}) }, w, h)
+	tt := ui.NewTester(func() { view(lib, db, nil, preview, desktopOptions{}) }, w, h)
 	tt.SetLocale("zh-Hans")
 	defer tt.Close()
 	for range 90 {

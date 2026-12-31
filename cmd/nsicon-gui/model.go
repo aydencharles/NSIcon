@@ -28,7 +28,10 @@ type desktop struct {
 	guided       bool
 	status       *ui.Signal[*notice]
 	scope, query *ui.Signal[string]
-	language     languageChoice
+	options      desktopOptions
+	settingsOpen *ui.Signal[bool]
+	settingsErr  *ui.Signal[error]
+	pageSize     *ui.Signal[int]
 	draw         artwork
 }
 

@@ -10,12 +10,15 @@ import (
 	"nsicon/internal/library"
 )
 
-func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw artwork, language languageChoice) {
+func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw artwork, options desktopOptions) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ui.OnCleanup(cancel)
 	first := len(initial.Entries) == 0 && firstVisit(lib.Dir)
+	options.prefs = options.prefs.normalized()
+	ui.Current().SetMotion(options.prefs.motion())
 	d := &desktop{
-		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, language: language,
+		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, options: options,
+		settingsOpen: ui.NewSignal(false), settingsErr: ui.NewSignal[error](nil), pageSize: ui.NewSignal(options.prefs.PageSize),
 		db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
 		busy: ui.NewSignal(false), modal: ui.NewSignal(first), guided: first,
 		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
@@ -29,6 +32,7 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 		})
 	})
 	d.syncDialog()
+	d.settingsDialog()
 }
 
 func (d *desktop) results() {
@@ -70,6 +74,7 @@ func (d *desktop) results() {
 		return
 	}
 	page := ui.NewSignal(1)
+	pageSize := d.pageSize.Get()
 	pages := (len(results) + pageSize - 1) / pageSize
 	ui.Dynamic(func() {
 		n := page.Get()

@@ -19,7 +19,7 @@ import (
 
 func emptyView(lib *library.Library) *ui.Tester {
 	return ui.NewTester(func() {
-		view(lib, &catalog.Catalog{}, &notice{key: "gui.firstSync"}, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
+		view(lib, &catalog.Catalog{}, &notice{key: "gui.firstSync"}, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 	}, 930, 590)
 }
 
@@ -142,7 +142,7 @@ func TestWelcomeSkipsExistingLibrary(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt := ui.NewTester(func() {
-			view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
+			view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 		}, 930, 590)
 		tt.SetLocale("en")
 		if tt.HasText("Welcome to NSIcon") {

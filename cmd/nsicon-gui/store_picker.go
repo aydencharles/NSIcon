@@ -11,7 +11,10 @@ import (
 func (d *desktop) storePicker(selected *ui.Signal[[]string], failed *ui.Signal[bool], guided bool, submit, back func()) {
 	title, hint, cancel := "gui.sync", "gui.replace", "gui.cancel"
 	if guided {
-		title, hint, cancel = "welcome.choose", "stores.hint", "welcome.back"
+		title, cancel = "welcome.choose", "welcome.back"
+		if len(d.db.Peek().Entries) == 0 {
+			hint = "stores.hint"
+		}
 	}
 	query := ui.NewSignal("")
 	onlySelected := ui.NewSignal(false)

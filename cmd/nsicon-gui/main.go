@@ -62,6 +62,21 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	configDir, configErr := os.UserConfigDir()
+	settingsPath := filepath.Join(configDir, "NSIcon", "preferences.json")
+	desktopConfig := desktopOptions{
+		setLanguage: mygo.App.SetLocale, setTheme: mygo.Theme.SetSource,
+		save: func(p preferences) error {
+			if configErr != nil {
+				return configErr
+			}
+			return savePreferences(settingsPath, p)
+		},
+	}
+	if configErr == nil {
+		desktopConfig.prefs = loadPreferences(settingsPath)
+	}
+	mygo.Theme.SetSource(desktopConfig.prefs.normalized().Theme)
 	lib := library.New(root)
 	initial, err := lib.Load()
 	var status *notice
@@ -78,7 +93,8 @@ func main() {
 			Title: title(mygo.App.Locale()),
 			Width: 1200, Height: 800, MinWidth: 930, MinHeight: 590,
 			Content: ui.View(func() {
-				view(lib, initial, status, preview, languageChoice{mygo.App.ChosenLocale(), mygo.App.SetLocale})
+				desktopConfig.language = mygo.App.ChosenLocale()
+				view(lib, initial, status, preview, desktopConfig)
 			}),
 		}
 		if runtime.GOOS == "darwin" {

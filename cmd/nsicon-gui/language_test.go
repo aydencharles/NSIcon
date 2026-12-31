@@ -25,7 +25,7 @@ func TestLiveLanguage(t *testing.T) {
 	tt := ui.NewTester(func() {
 		builds++
 		status := &notice{key: "gui.syncFailed", value: problem.RegionSync.Wrap(problem.NoEntries.New(), "US.en")}
-		view(lib, db, status, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{choice, func(tag string) { choice = tag }})
+		view(lib, db, status, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{language: choice, setLanguage: func(tag string) { choice = tag }})
 	}, 930, 590)
 	defer tt.Close()
 	tt.SetLocale("en")
@@ -47,6 +47,7 @@ func TestLiveLanguage(t *testing.T) {
 	click("Page 2")
 	contains("Game 11")
 	contains("12 icons")
+	click("Settings")
 	click("Language")
 	click("简体中文")
 	if choice != simplified {
@@ -54,6 +55,7 @@ func TestLiveLanguage(t *testing.T) {
 	}
 	tt.SetLocale(choice)
 	tt.Advance(time.Second)
+	click("关闭设置")
 	contains("共 12 个图标")
 	contains("Game 11")
 	contains("美国同步失败")
@@ -73,6 +75,7 @@ func TestLiveLanguage(t *testing.T) {
 	contains("Game 00")
 	click("Downloaded")
 	contains("No matching icons")
+	click("Settings")
 	click("Language")
 	click("System default")
 	if choice != "" {
