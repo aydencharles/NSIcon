@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/nsicon.svg" width="64" height="64" alt=""><br>
+  <img src="cmd/nsicon-gui/assets/nsicon.svg" width="64" height="64" alt=""><br>
   NSIcon
 </h1>
 
