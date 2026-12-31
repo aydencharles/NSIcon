@@ -4,12 +4,13 @@ package catalog
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"regexp"
 	"sort"
 	"strings"
 	"time"
+
+	"nsicon/internal/problem"
 )
 
 const Version = 1
@@ -47,7 +48,7 @@ func Regions(input string) ([]string, error) {
 	for i, part := range parts {
 		part = strings.TrimSpace(part)
 		if !ValidRegion(part) || seen[part] {
-			return nil, fmt.Errorf("地区无效或重复 %q，请使用 HK.zh,CN.zh,US.en 等格式", part)
+			return nil, problem.InvalidRegions.New(part)
 		}
 		parts[i], seen[part] = part, true
 	}
@@ -57,7 +58,7 @@ func Regions(input string) ([]string, error) {
 // Parse streams a single region. The top-level keys are eShop IDs, not Title IDs.
 func Parse(ctx context.Context, r io.Reader, region string) ([]Entry, error) {
 	if !ValidRegion(region) {
-		return nil, fmt.Errorf("地区无效 %q", region)
+		return nil, problem.InvalidRegion.New(region)
 	}
 	d := json.NewDecoder(r)
 	token, err := d.Token()
@@ -65,7 +66,7 @@ func Parse(ctx context.Context, r io.Reader, region string) ([]Entry, error) {
 		return nil, err
 	}
 	if token != json.Delim('{') {
-		return nil, fmt.Errorf("TitleDB 顶层应为 JSON 对象")
+		return nil, problem.ExpectedObject.New()
 	}
 	var entries []Entry
 	seen := make(map[string]bool)
@@ -92,10 +93,10 @@ func Parse(ctx context.Context, r io.Reader, region string) ([]Entry, error) {
 		return nil, err
 	}
 	if _, err := d.Token(); err != io.EOF {
-		return nil, fmt.Errorf("TitleDB 末尾有多余数据")
+		return nil, problem.TrailingData.New()
 	}
 	if len(entries) == 0 {
-		return nil, fmt.Errorf("没有找到带任天堂 CDN 图标的 Switch 应用")
+		return nil, problem.NoEntries.New()
 	}
 	return entries, nil
 }

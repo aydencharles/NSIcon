@@ -3,7 +3,6 @@ package library
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"image/jpeg"
 	"io"
 	"os"
@@ -12,6 +11,7 @@ import (
 	"time"
 
 	"nsicon/internal/catalog"
+	"nsicon/internal/problem"
 )
 
 const MaxJobs = 12
@@ -27,17 +27,17 @@ func readJPEG(r io.Reader) ([]byte, error) {
 		return nil, err
 	}
 	if len(b) > maxBytes {
-		return nil, fmt.Errorf("图片超过 12 MiB")
+		return nil, problem.TooManyBytes.New(maxBytes >> 20)
 	}
 	cfg, err := jpeg.DecodeConfig(bytes.NewReader(b))
 	if err != nil {
-		return nil, fmt.Errorf("无效 JPEG: %w", err)
+		return nil, problem.InvalidJPEG.Wrap(err)
 	}
 	if cfg.Width > 4096 || cfg.Height > 4096 {
-		return nil, fmt.Errorf("图片尺寸过大")
+		return nil, problem.TooManyPixels.New()
 	}
 	if _, err := jpeg.Decode(bytes.NewReader(b)); err != nil {
-		return nil, fmt.Errorf("JPEG 损坏: %w", err)
+		return nil, problem.CorruptJPEG.Wrap(err)
 	}
 	return b, nil
 }
@@ -45,7 +45,7 @@ func readJPEG(r io.Reader) ([]byte, error) {
 // Save returns true when an existing, decodable JPEG was reused.
 func (l *Library) Save(ctx context.Context, e catalog.Entry, force bool) (bool, error) {
 	if !e.Valid() {
-		return false, fmt.Errorf("无效的图标记录")
+		return false, problem.InvalidIcon.New()
 	}
 	if err := ctx.Err(); err != nil {
 		return false, err
@@ -90,7 +90,7 @@ type Summary struct{ Saved, Skipped, Failed int }
 func (l *Library) Download(ctx context.Context, items []catalog.Entry, jobs int, force bool, report func(Result)) (Summary, error) {
 	var s Summary
 	if jobs < 1 || jobs > MaxJobs {
-		return s, fmt.Errorf("并发数应为 1 到 %d", MaxJobs)
+		return s, problem.InvalidJobs.New(MaxJobs)
 	}
 	queue := make(chan catalog.Entry)
 	results := make(chan Result)
@@ -133,7 +133,7 @@ func (l *Library) Download(ctx context.Context, items []catalog.Entry, jobs int,
 		return s, err
 	}
 	if s.Failed > 0 {
-		return s, fmt.Errorf("%d 张图片下载失败，可重新运行以补齐", s.Failed)
+		return s, problem.DownloadFailures.New(s.Failed)
 	}
 	return s, nil
 }

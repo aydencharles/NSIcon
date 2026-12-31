@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"nsicon/internal/catalog"
+	"nsicon/internal/problem"
 )
 
 type Library struct {
@@ -38,11 +39,11 @@ func (l *Library) Load() (*catalog.Catalog, error) {
 		return nil, err
 	}
 	if c.Version != catalog.Version || len(c.Entries) == 0 {
-		return nil, fmt.Errorf("索引为空或版本不兼容，请重新同步")
+		return nil, problem.IncompatibleCatalog.New()
 	}
 	for _, e := range c.Entries {
 		if !e.Valid() || !slices.Contains(c.Regions, e.Region) {
-			return nil, fmt.Errorf("索引记录无效，请重新同步")
+			return nil, problem.InvalidCatalogEntry.New()
 		}
 	}
 	return &c, nil
@@ -97,7 +98,7 @@ func (l *Library) Sync(ctx context.Context, regions, sourceDir string, progress 
 			err = l.get(ctx, "https://raw.githubusercontent.com/blawar/titledb/master/"+region+".json", 5*time.Minute, parse)
 		}
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", region, err)
+			return nil, problem.RegionSync.Wrap(err, region)
 		}
 		c.Entries = append(c.Entries, entries...)
 	}
