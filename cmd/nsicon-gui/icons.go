@@ -1,13 +1,18 @@
 package main
 
 import (
+	_ "embed"
+
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/kubai087/kubai-icons/packages/mygo/line"
 )
 
+//go:embed assets/nsicon.svg
+var markSVG []byte
+
 var (
-	mark        = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="5" width="16" height="16" rx="3"/><rect x="1" y="23" width="16" height="16" rx="3"/><rect x="19" y="23" width="16" height="16" rx="3"/><rect x="21" y="3" width="16" height="16" rx="3" transform="rotate(22 29 11)"/></svg>`))
+	mark        = ui.MustParseSVG(markSVG)
 	gridIcon    = line.LayoutGrid()
 	trayIcon    = line.Download()
 	globeIcon   = line.Globe()

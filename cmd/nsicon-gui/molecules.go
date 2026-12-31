@@ -11,8 +11,8 @@ import (
 )
 
 func wordmark() {
-	ui.Row().Style(s.Gap(9), s.Align(s.Center)).Children(func() {
-		ui.Icon(mark).Style(s.Width(37), s.Height(37), s.TextColor(brand))
+	ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+		ui.Image(mark).Style(s.Width(41), s.Height(41))
 		ui.Text("NSIcon").Style(s.FontWeight(s.Bold), s.FontSize(25))
 	})
 }
