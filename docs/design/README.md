@@ -31,6 +31,18 @@ cd cmd/nsicon-gui
 NSICON_WELCOME_PREVIEW=../../bin/welcome go test -count=1 -run '^TestWelcomePreview$'
 ```
 
+## 索引状态
+
+[侧栏卡片与详情](../../cmd/nsicon-gui/index_card.go)复用图标底板、徽标、设置行、按钮和弹窗动效。卡片根据当前同步任务和上一次成功保存的索引显示状态。同步时图标循环旋转，切换地区只更新名称与计数。同步成功时图标通过弹簧过渡切换，相对时间每分钟更新。系统或应用开启「减少动态效果」后，图标保持静止。
+
+在项目根目录执行以下命令可验证状态变化并录制演示。录制需要 ffmpeg、包含至少两个地区的本地索引和已保存的游戏图标。测试使用临时资料库模拟同步、失败和重试。
+
+```sh
+cd cmd/nsicon-gui
+go test -count=1 -run 'Test(IndexCard|IndexFirstSync|IndexTileMotion|RelativeUpdate)$'
+NSICON_INDEX_PREVIEW=../../bin/index-preview go test -count=1 -run '^TestIndexMotionPreview$'
+```
+
 ## 下载中心
 
 [下载中心](../../cmd/nsicon-gui/download_center.go)固定在侧栏的设置入口上方。[任务队列](../../cmd/nsicon-gui/downloads.go)按添加顺序逐个保存原图，按地区和 Title ID 防止重复排队。任务记录只存在于当前会话，退出后仍可从「已下载」查看已保存的图标。
@@ -57,7 +69,7 @@ cd cmd/nsicon-gui
 NSICON_PREVIEW_DIR=../../bin/previews go test -count=1 -run '^TestPreview$'
 ```
 
-在 `bin/previews` 查看图标库、同步弹窗、设置面板、已下载和紧凑窗口五张截图。默认窗口为 1200 × 800，最小窗口为 930 × 590。小窗口下内容区可以滚动，工具栏和分页位置固定。常规的 `make test` 会跳过联网渲染。
+在 `bin/previews` 查看图标库、索引详情、同步弹窗、设置面板、已下载和紧凑窗口六张截图。默认窗口为 1200 × 800，最小窗口为 930 × 590。小窗口下内容区可以滚动，工具栏和分页位置固定。常规的 `make test` 会跳过联网渲染。
 
 ## 非线性动效
 

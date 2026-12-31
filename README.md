@@ -72,6 +72,10 @@ Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` t
 
 **All icons** shows one result per Title ID. **Downloaded** shows each saved regional variant that matches the current catalog. Browsing uncached previews requires a network connection.
 
+### Catalog status
+
+The card below **Settings** shows the current region during a sync and the time since the last successful update afterwards. Click **Catalog synced** to see [catalog details](docs/screenshots/en/index.png), manage regions or sync again. If an update fails, the previous catalog stays available. Click **Sync failed** to retry the same regions in the same order.
+
 ### Download center
 
 Click the down arrow on a game to queue its original icon. The thumbnail flies to **Download center** above Settings, where the badge counts active and queued items. You can keep browsing while the queue runs.
