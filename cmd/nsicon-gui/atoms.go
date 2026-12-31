@@ -16,20 +16,33 @@ func dot(color s.Color) {
 	ui.Box().Style(s.Width(10), s.Height(10), s.Radius(5), s.Background(color))
 }
 
+func iconTile(glyph *line.Icon, size float32) {
+	ui.Box().Style(s.Width(size), s.Height(size), s.Radius(11), s.Background(tint), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		standaloneIcon(glyph, size*0.56, red)
+	})
+}
+
 func actionButton(label func() string, glyph *line.Icon, primary bool, click func()) ui.Element {
+	return actionButtonWithIcon(label, glyph, primary, false, click)
+}
+
+func actionButtonWithIcon(label func() string, glyph *line.Icon, primary, trailing bool, click func()) ui.Element {
 	look := s.Of(s.Background(paper), s.BorderWidth(1), s.BorderColor(stroke), s.TextColor(ink), s.Hover(s.Background(soft)))
 	if primary {
 		look = s.Of(s.Background(brand), s.TextColor(white), s.Hover(s.Background(s.Hex("#c81a26"))))
 	}
 	button := ui.ButtonBase().Label(label).Style(clickable, s.Pressed(s.Scale(0.965)), look, s.Gap(6), s.PaddingX(12), s.Radius(controlRadius), s.Height(controlHeight), s.FontSize(15), s.FontWeight(s.Medium)).OnClick(click)
 	button.Children(func() {
-		if glyph != nil {
+		icon := func() {
 			buttonIcon(button, glyph, 20, func(bool) s.Color {
 				if primary {
 					return white
 				}
 				return ink
 			})
+		}
+		if glyph != nil && !trailing {
+			icon()
 		}
 		showLabel := func() { ui.Text(label).Style(s.NoWrap(true)) }
 		if glyph != nil && !primary {
@@ -40,8 +53,23 @@ func actionButton(label func() string, glyph *line.Icon, primary bool, click fun
 		} else {
 			showLabel()
 		}
+		if glyph != nil && trailing {
+			icon()
+		}
 	})
 	return button
+}
+
+func selectionMark(checked func() bool) {
+	ui.Box().Style(controlMotion, s.Width(21), s.Height(21), s.Radius(11), s.BorderWidth(1.5),
+		s.Align(s.Center), s.Justify(s.Center), s.Dynamic(func() s.Attr {
+			if checked() {
+				return s.Of(s.Background(brand), s.BorderColor(brand))
+			}
+			return s.Of(s.Background(paper), s.BorderColor(stroke))
+		})).Children(func() {
+		ui.Show(checked, func() { standaloneIcon(checkIcon, 15, white) })
+	})
 }
 
 func searchInput(value *ui.Signal[string]) {

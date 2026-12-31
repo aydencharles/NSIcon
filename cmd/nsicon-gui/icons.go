@@ -26,6 +26,8 @@ var (
 	checkIcon   = line.Check()
 	leftIcon    = line.ChevronLeft()
 	rightIcon   = line.ChevronRight()
+	searchIcon  = line.Search()
+	nextIcon    = line.ArrowRight()
 )
 
 // A runtime PNG replaces the entire native Dock tile, including its frame.

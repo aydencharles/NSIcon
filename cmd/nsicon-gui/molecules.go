@@ -17,6 +17,33 @@ func wordmark() {
 	})
 }
 
+func guideRow(glyph *line.Icon, title, detail string) {
+	ui.Row().Style(row, s.Gap(15)).Children(func() {
+		iconTile(glyph, 46)
+		ui.Column().Style(stretch, s.Gap(4)).Children(func() {
+			ui.Text(tr(title)).Style(s.FontSize(16), s.FontWeight(s.Semibold))
+			ui.Text(tr(detail)).Style(s.FontSize(14), s.TextColor(secondary))
+		})
+	})
+}
+
+func storeCard(name storeName, checked func() bool, toggle func()) {
+	ui.ButtonBase().Role(ui.RoleCheckBox).Checked(checked).Label(name.String()).OnClick(toggle).
+		Style(clickable, s.Height(59), s.MinWidth(0), s.PaddingX(13), s.Gap(6), s.Radius(11), s.BorderWidth(1),
+			s.Justify(s.Start), s.Dynamic(func() s.Attr {
+				if checked() {
+					return s.Of(s.Background(tint), s.BorderColor(red))
+				}
+				return s.Of(s.Background(paper), s.BorderColor(border), s.Hover(s.Background(soft)))
+			})).Children(func() {
+		ui.Column().Style(stretch, s.Gap(3)).Children(func() {
+			ui.Text(name.place).Style(s.TextColor(ink), s.FontWeight(s.Semibold), s.FontSize(15), s.SingleLine(true))
+			ui.Text(name.language).Style(muted, s.FontWeight(s.Regular))
+		})
+		selectionMark(checked)
+	})
+}
+
 func navItem(scope *ui.Signal[string], key string, glyph *line.Icon, detail func() string) {
 	window := ui.Current()
 	name := func() string { return scopeName(window, key) }
