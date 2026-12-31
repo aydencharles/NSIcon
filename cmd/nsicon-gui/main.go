@@ -78,13 +78,11 @@ func main() {
 	}
 	mygo.Theme.SetSource(desktopConfig.prefs.normalized().Theme)
 	lib := library.New(root)
-	initial, err := lib.Load()
-	var status *notice
-	if err != nil {
+	initial, loadErr := lib.Load()
+	if loadErr != nil {
 		initial = &catalog.Catalog{}
-		status = &notice{key: "gui.firstSync"}
-		if !os.IsNotExist(err) {
-			status = &notice{key: "gui.loadFailed", value: err}
+		if os.IsNotExist(loadErr) {
+			loadErr = nil
 		}
 	}
 	mygo.App.WhenReady(func() {
@@ -94,7 +92,7 @@ func main() {
 			Width: 1200, Height: 800, MinWidth: 930, MinHeight: 590,
 			Content: ui.View(func() {
 				desktopConfig.language = mygo.App.ChosenLocale()
-				view(lib, initial, status, preview, desktopConfig)
+				view(lib, initial, loadErr, preview, desktopConfig)
 			}),
 		}
 		if runtime.GOOS == "darwin" {

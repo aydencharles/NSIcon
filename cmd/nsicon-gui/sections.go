@@ -72,8 +72,7 @@ func (d *desktop) footer(total, page, pages int, goTo func(int)) {
 	divider()
 	ui.Row().Style(row, s.Height(68), s.NoShrink(true)).Children(func() {
 		ui.Text(func() string { return locale(d.window).Icons(total) }).Style(muted, s.FontSize(14))
-		ui.Show(d.busy, func() { ui.Spinner().Label(tr("gui.busy")).Style(s.Width(15), s.Height(15), s.TextColor(red)) })
-		ui.Text(d.statusText).ContentTransition(fadeText).Style(muted, stretch).Tooltip(d.statusDetail)
+		ui.Box().Style(stretch)
 		if pages > 0 {
 			pagination(page, pages, goTo)
 		}

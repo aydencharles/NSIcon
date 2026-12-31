@@ -10,7 +10,6 @@ import (
 
 	"nsicon/internal/catalog"
 	"nsicon/internal/library"
-	"nsicon/internal/problem"
 )
 
 func TestLiveLanguage(t *testing.T) {
@@ -24,8 +23,7 @@ func TestLiveLanguage(t *testing.T) {
 	builds := 0
 	tt := ui.NewTester(func() {
 		builds++
-		status := &notice{key: "gui.syncFailed", value: problem.RegionSync.Wrap(problem.NoEntries.New(), "US.en")}
-		view(lib, db, status, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{language: choice, setLanguage: func(tag string) { choice = tag }})
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{language: choice, setLanguage: func(tag string) { choice = tag }})
 	}, 930, 590)
 	defer tt.Close()
 	tt.SetLocale("en")
@@ -58,7 +56,6 @@ func TestLiveLanguage(t *testing.T) {
 	click("关闭设置")
 	contains("共 12 个图标")
 	contains("Game 11")
-	contains("美国同步失败")
 	if tt.HasText("Other") || tt.HasText("All icons") || builds != 1 {
 		t.Fatalf("view lost state %d: %q", builds, tt.Texts())
 	}

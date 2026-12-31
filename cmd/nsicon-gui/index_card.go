@@ -229,3 +229,36 @@ func (d *desktop) indexDetails(open *ui.Signal[bool]) {
 		})
 	})
 }
+
+func (d *desktop) indexErrorDialog(loadErr error) {
+	ui.Dialog(d.indexAlert, func(panel ui.Element) {
+		closeDialog := func() { d.indexAlert.Set(false) }
+		title, action := "gui.loadFailed", "welcome.choose"
+		message := tr("index.rebuild")
+		detail := loadErr
+		icon := globeIcon
+		recoverIndex := func() { d.openSetup(false) }
+		if a := d.attempt.Peek(); a != nil && a.err != nil {
+			title, action = "index.failed", "stores.retry"
+			message = func() string { return syncFailure(locale(d.window), a.err) }
+			detail = a.err
+			icon = retryIcon
+			recoverIndex = func() { d.sync(a.regions, nil) }
+		}
+
+		panel.Label(tr(title)).Style(dialogMotion, s.Width(440), s.Padding(24, 26), s.Gap(18), s.Radius(20), s.Background(paper), s.TextColor(ink))
+		ui.Row().DragWindow().Style(row).Children(func() {
+			indexStatusTile(indexFailed)
+			ui.Text(tr(title)).Style(heading, stretch, s.FontSize(23))
+		})
+		ui.Text(message).Style(s.FontSize(15), s.TextColor(secondary)).
+			Tooltip(func() string { return locale(d.window).Error(detail) })
+		ui.Row().Style(row).Children(func() {
+			actionButton(tr("gui.cancel"), nil, false, closeDialog).Style(stretch)
+			actionButton(tr(action), icon, true, func() {
+				closeDialog()
+				recoverIndex()
+			}).Style(stretch).Disabled(d.syncBlocked).AutoFocus()
+		})
+	})
+}

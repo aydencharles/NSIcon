@@ -91,7 +91,7 @@ func (d *desktop) syncDialog() {
 				case syncing:
 					ui.Column().Style(s.Align(s.Center), s.Gap(14)).Children(func() {
 						ui.Spinner().Label(tr("gui.busy")).Style(s.Width(36), s.Height(36), s.TextColor(red))
-						ui.Text(d.statusText).Style(heading, s.FontSize(23)).ContentTransition(fadeText)
+						ui.Text(d.syncProgress).Style(heading, s.FontSize(23)).ContentTransition(fadeText)
 						ui.Text(tr("welcome.wait")).Style(s.TextColor(secondary), s.FontSize(15))
 					})
 					actionButton(tr("welcome.background"), nil, false, closeGuide)

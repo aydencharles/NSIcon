@@ -16,13 +16,13 @@ func (d *desktop) openFolder() {
 		err = mygo.Shell.OpenPath(folder)
 	}
 	if err != nil {
-		d.notify("gui.openFailed", err)
+		d.showError("gui.openFailed", err)
 	}
 }
 
 func (d *desktop) copyID(id string) {
 	mygo.Clipboard.WriteText(id)
-	d.notify("gui.copied", id)
+	d.window.Toast(locale(d.window).T("gui.copied", id))
 }
 
 func (d *desktop) sync(regions []string, done func(error)) {
@@ -31,14 +31,12 @@ func (d *desktop) sync(regions []string, done func(error)) {
 	}
 	regions = slices.Clone(regions)
 	d.attempt.Set(&syncAttempt{regions: regions})
-	d.notify("gui.syncing", regions[0])
 	go func() {
 		c, err := d.lib.Sync(d.ctx, strings.Join(regions, ","), "", func(region string) {
 			index := slices.Index(regions, region)
 			if index > 0 {
 				d.window.Post(func() {
 					d.attempt.Set(&syncAttempt{regions: regions, current: index})
-					d.notify("gui.syncing", region)
 				})
 			}
 		})
@@ -52,7 +50,10 @@ func (d *desktop) sync(regions []string, done func(error)) {
 			}
 			if err != nil {
 				d.attempt.Set(&syncAttempt{regions: regions, err: err})
-				d.notify("gui.syncFailed", err)
+				// The open region picker already shows the error and retry action.
+				if !d.modal.Peek() {
+					d.indexAlert.Set(true)
+				}
 				return
 			}
 			d.scope.Set(allIcons)
@@ -60,7 +61,6 @@ func (d *desktop) sync(regions []string, done func(error)) {
 			d.db.Set(c)
 			d.saved.Set(files)
 			d.attempt.Set(nil)
-			d.notify("gui.complete", nil)
 		})
 	}()
 }

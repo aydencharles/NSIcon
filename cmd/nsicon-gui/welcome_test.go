@@ -19,7 +19,7 @@ import (
 
 func emptyView(lib *library.Library) *ui.Tester {
 	return ui.NewTester(func() {
-		view(lib, &catalog.Catalog{}, &notice{key: "gui.firstSync"}, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
+		view(lib, &catalog.Catalog{}, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 	}, 930, 590)
 }
 
@@ -141,12 +141,26 @@ func TestWelcomeSkipsExistingLibrary(t *testing.T) {
 		} else if err := os.WriteFile(filepath.Join(lib.Dir, "catalog.json"), []byte("broken"), 0600); err != nil {
 			t.Fatal(err)
 		}
+		var loadErr error
+		if !valid {
+			_, loadErr = lib.Load()
+		}
 		tt := ui.NewTester(func() {
-			view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
+			view(lib, db, loadErr, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, desktopOptions{})
 		}, 930, 590)
 		tt.SetLocale("en")
 		if tt.HasText("Welcome to NSIcon") {
 			t.Fatal("existing library was treated as first launch")
+		}
+		if !valid {
+			tt.Advance(time.Second)
+			if !tt.HasText("Couldn’t load the catalog") {
+				t.Fatal("missing recovery dialog", tt.Texts())
+			}
+			clickGuide(t, tt, "Choose regions")
+			if !tt.HasText("Start sync") {
+				t.Fatal("missing region picker after load failure", tt.Texts())
+			}
 		}
 		tt.Close()
 		if _, err := os.Stat(filepath.Join(lib.Dir, ".welcome-seen")); !os.IsNotExist(err) {

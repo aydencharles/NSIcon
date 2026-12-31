@@ -70,6 +70,9 @@ func TestIndexCard(t *testing.T) {
 	clickGuide(t, tt, "Start sync")
 	clickGuide(t, tt, "Continue in background")
 	awaitGuide(t, tt, "Hong Kong  ·  1 / 3")
+	if tt.HasText("Syncing Hong Kong") || tt.HasExactText("Working") || !tt.HasExactText("1 icon") {
+		t.Fatal("unexpected gallery footer during sync", tt.Texts())
+	}
 	responses <- indexResponse(e)
 	awaitGuide(t, tt, "United States  ·  2 / 3")
 	tt.SetLocale(simplified)
@@ -82,7 +85,17 @@ func TestIndexCard(t *testing.T) {
 	if !tt.HasExactText("Original") {
 		t.Fatal("failed sync replaced a usable catalog")
 	}
-	clickGuide(t, tt, "同步失败")
+	if !tt.HasText("美国同步失败") || !tt.HasExactText("重试") {
+		t.Fatal("missing sync error dialog", tt.Texts())
+	}
+	tt.SetLocale("en")
+	tt.Advance(time.Second)
+	if !tt.HasText("Couldn’t sync United States") || !tt.HasExactText("Try again") {
+		t.Fatal("sync error did not follow locale", tt.Texts())
+	}
+	tt.SetLocale(simplified)
+	tt.Advance(time.Second)
+	clickGuide(t, tt, "重试")
 	awaitGuide(t, tt, "中国香港  ·  1 / 3")
 	e.Name = "Updated"
 	responses <- indexResponse(e)
@@ -90,6 +103,9 @@ func TestIndexCard(t *testing.T) {
 	awaitGuide(t, tt, "日本  ·  3 / 3")
 	responses <- indexResponse(e)
 	awaitGuide(t, tt, "刚刚更新")
+	if tt.HasText("索引同步完成") || tt.HasText("美国同步失败") || tt.HasExactText("重试") {
+		t.Fatal("unexpected message after successful sync", tt.Texts())
+	}
 	clickGuide(t, tt, "索引已同步")
 	if !tt.HasExactText("1") || !tt.HasExactText("3") || !tt.HasText("日本 · 日语") {
 		t.Fatal(tt.Texts())
@@ -98,6 +114,10 @@ func TestIndexCard(t *testing.T) {
 	awaitGuide(t, tt, "中国香港  ·  1 / 3")
 	responses <- []byte("{}")
 	awaitGuide(t, tt, "旧索引仍可用")
+	clickGuide(t, tt, "取消")
+	if tt.HasText("中国香港同步失败") || tt.HasExactText("重试") || !tt.HasText("旧索引仍可用") {
+		t.Fatal("dismissing the dialog should leave only the sidebar warning", tt.Texts())
+	}
 	saved, err := lib.Load()
 	if err != nil || len(saved.Entries) != 3 || saved.Entries[0].Name != "Updated" {
 		t.Fatal("last good catalog not retained", err)
@@ -117,8 +137,16 @@ func TestIndexFirstSync(t *testing.T) {
 	}
 	clickGuide(t, tt, "Start sync")
 	clickGuide(t, tt, "Continue in background")
+	if tt.HasText("Syncing United States") || tt.HasExactText("Working") {
+		t.Fatal("background progress leaked into empty gallery", tt.Texts())
+	}
 	responses <- []byte("{}")
 	awaitGuide(t, tt, "Click to retry")
+	clickGuide(t, tt, "Cancel")
+	clickGuide(t, tt, "Sync failed")
+	awaitGuide(t, tt, "United States  ·  1 / 1")
+	responses <- []byte("{}")
+	awaitGuide(t, tt, "Try again")
 	if tt.HasText("Using old catalog") {
 		t.Fatal("no previous catalog exists")
 	}
@@ -170,12 +198,16 @@ func TestIndexMotionPreview(t *testing.T) {
 	}
 	lib := library.New(t.TempDir())
 	responses := controlledDownloads(t)
-	const w, h = 930, 590
+	const w, h = 930, 700
 	tt := ui.NewTesterWith(func() {
 		view(lib, db, nil, func(_ *library.Library, e catalog.Entry, _ bool) { preview(source, art[e.ID], true) }, desktopOptions{})
 	}, w, h, ui.TesterOptions{Now: time.Now()})
 	defer tt.Close()
-	tt.SetLocale(simplified)
+	lang := i18n.Chinese
+	if tag := os.Getenv("NSICON_PREVIEW_LANG"); tag != "" {
+		lang = i18n.Match(tag)
+	}
+	tt.SetLocale(platformTag(lang))
 	for range 15 {
 		tt.Frame()
 		time.Sleep(8 * time.Millisecond)
@@ -194,15 +226,15 @@ func TestIndexMotionPreview(t *testing.T) {
 		tt.Frame()
 		switch i {
 		case 10, 334:
-			return tt.Click("索引已同步")
+			return tt.Click(lang.T("gui.synced"))
 		case 70:
-			return tt.Click("重新同步")
+			return tt.Click(lang.T("index.again"))
 		case 112:
 			responses <- body
 		case 155:
 			responses <- []byte("{}")
 		case 205:
-			return tt.Click("同步失败")
+			return tt.Click(lang.T("stores.retry"))
 		case 248:
 			responses <- body
 		case 277:
@@ -212,12 +244,20 @@ func TestIndexMotionPreview(t *testing.T) {
 		case 305:
 			responses <- body
 		case 138, 185, 328:
-			f, err := os.Create(filepath.Join(dir, fmt.Sprintf("state-%d.png", i)))
+			f, err := os.Create(filepath.Join(dir, fmt.Sprintf("window-%d.png", i)))
 			if err != nil {
 				return err
 			}
 			defer f.Close()
-			return png.Encode(f, tt.Image().SubImage(image.Rect(0, 390, 212, h)))
+			if err := png.Encode(f, tt.Image()); err != nil {
+				return err
+			}
+			f, err = os.Create(filepath.Join(dir, fmt.Sprintf("state-%d.png", i)))
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			return png.Encode(f, tt.Image().SubImage(image.Rect(0, h-200, 212, h)))
 		}
 		return nil
 	})

@@ -29,50 +29,27 @@ func scopeName(window *ui.Context, key string) string {
 	}
 }
 
-// Store the event, not rendered text. A language change also translates
-// the last status and nested errors without repeating the operation.
-type notice struct {
-	key   string
-	value any
+func (d *desktop) showError(key string, err error) {
+	l := locale(d.window)
+	d.window.AddToast(ui.Toast{Title: l.T(key, l.Error(err)), Type: "error"})
 }
 
-func (d *desktop) notify(key string, value any) {
-	d.status.Set(&notice{key: key, value: value})
-}
-
-func (d *desktop) statusText() string {
-	msg := d.status.Get()
-	if msg == nil {
+func (d *desktop) syncProgress() string {
+	a := d.attempt.Get()
+	if a == nil || a.err != nil {
 		return ""
 	}
 	l := locale(d.window)
-	if code, ok := msg.value.(string); ok && msg.key == "gui.syncing" {
-		return l.T(msg.key, localStore(l, code).String())
-	}
-	if msg.key == "gui.syncFailed" {
-		if failure, ok := msg.value.(*problem.Error); ok && failure.Code == problem.RegionSync && len(failure.Args) > 0 {
-			if code, ok := failure.Args[0].(string); ok {
-				return l.T("stores.failed", localStore(l, code).place)
-			}
-		}
-		return l.T("stores.saveFailed")
-	}
-	if msg.value == nil {
-		return l.T(msg.key)
-	}
-	if err, ok := msg.value.(error); ok {
-		return l.T(msg.key, l.Error(err))
-	}
-	return l.T(msg.key, msg.value)
+	return l.T("gui.syncing", localStore(l, a.regions[a.current]).String())
 }
 
-func (d *desktop) statusDetail() string {
-	if msg := d.status.Get(); msg != nil && msg.key == "gui.syncFailed" {
-		if err, ok := msg.value.(error); ok {
-			return locale(d.window).Error(err)
+func syncFailure(l i18n.Locale, err error) string {
+	if failure, ok := err.(*problem.Error); ok && failure.Code == problem.RegionSync && len(failure.Args) > 0 {
+		if code, ok := failure.Args[0].(string); ok {
+			return l.T("stores.failed", localStore(l, code).place)
 		}
 	}
-	return d.statusText()
+	return l.T("stores.saveFailed")
 }
 
 // MyGo names Simplified Chinese by script. Keep platform-specific tags

@@ -152,7 +152,7 @@ func (d *desktop) aboutSettings() {
 	settingRow("settings.project", "settings.projectHint", func() {
 		actionButton(tr("settings.github"), nil, false, func() {
 			if err := mygo.Shell.OpenExternal("https://github.com/aydencharles/NSIcon"); err != nil {
-				d.notify("settings.githubFailed", err)
+				d.showError("settings.githubFailed", err)
 			}
 		})
 	})

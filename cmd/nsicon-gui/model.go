@@ -30,7 +30,7 @@ type desktop struct {
 	modal        *ui.Signal[bool]
 	total        *ui.Memo[int]
 	guided       bool
-	status       *ui.Signal[*notice]
+	indexAlert   *ui.Signal[bool]
 	scope, query *ui.Signal[string]
 	options      desktopOptions
 	settingsOpen *ui.Signal[bool]

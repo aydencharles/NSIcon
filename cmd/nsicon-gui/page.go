@@ -10,10 +10,10 @@ import (
 	"nsicon/internal/library"
 )
 
-func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw artwork, options desktopOptions) {
+func view(lib *library.Library, initial *catalog.Catalog, loadErr error, draw artwork, options desktopOptions) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ui.OnCleanup(cancel)
-	first := len(initial.Entries) == 0 && firstVisit(lib.Dir)
+	first := loadErr == nil && len(initial.Entries) == 0 && firstVisit(lib.Dir)
 	options.prefs = options.prefs.normalized()
 	ui.Current().SetMotion(options.prefs.motion())
 	d := &desktop{
@@ -21,7 +21,7 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 		settingsOpen: ui.NewSignal(false), settingsErr: ui.NewSignal[error](nil), pageSize: ui.NewSignal(options.prefs.PageSize),
 		center: newDownloadCenter(), db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
 		attempt: ui.NewSignal[*syncAttempt](nil), modal: ui.NewSignal(first), guided: first,
-		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
+		indexAlert: ui.NewSignal(loadErr != nil), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
 	}
 	d.busy = ui.NewMemo(func() bool {
 		a := d.attempt.Get()
@@ -41,6 +41,7 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 	d.downloadDialog()
 	d.syncDialog()
 	d.settingsDialog()
+	d.indexErrorDialog(loadErr)
 }
 
 func (d *desktop) results() {
@@ -64,12 +65,7 @@ func (d *desktop) results() {
 			message = "gui.noDownloads"
 		}
 		ui.Column().Style(stretch, s.Align(s.Center), s.Justify(s.Center), s.Gap(14)).Children(func() {
-			if len(db.Entries) == 0 && d.modal.Get() {
-				return
-			}
-			if len(db.Entries) == 0 && d.busy.Get() {
-				ui.Spinner().Label(tr("gui.busy")).Style(s.Width(36), s.Height(36), s.TextColor(red))
-				ui.Text(d.statusText).Style(s.FontSize(16), s.TextColor(secondary))
+			if len(db.Entries) == 0 && (d.modal.Get() || d.busy.Get()) {
 				return
 			}
 			standaloneIcon(gridIcon, 42, stroke)

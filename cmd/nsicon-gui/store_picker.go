@@ -54,8 +54,9 @@ func (d *desktop) storePicker(selected *ui.Signal[[]string], failed *ui.Signal[b
 		})
 		preferredStore(selected)
 		ui.Show(failed, func() {
-			ui.Text(d.statusText).Style(s.TextColor(red), s.FontSize(14)).
-				Tooltip(d.statusDetail)
+			err := d.attempt.Peek().err
+			ui.Text(func() string { return syncFailure(locale(d.window), err) }).Style(s.TextColor(red), s.FontSize(14)).
+				Tooltip(func() string { return locale(d.window).Error(err) })
 		})
 		divider()
 		ui.Row().Style(row).Children(func() {
