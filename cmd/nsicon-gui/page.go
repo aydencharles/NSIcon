@@ -19,7 +19,7 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 	d := &desktop{
 		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, options: options,
 		settingsOpen: ui.NewSignal(false), settingsErr: ui.NewSignal[error](nil), pageSize: ui.NewSignal(options.prefs.PageSize),
-		db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
+		center: newDownloadCenter(), db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
 		busy: ui.NewSignal(false), modal: ui.NewSignal(first), guided: first,
 		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
 	}
@@ -32,6 +32,8 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 			ui.Dynamic(d.results)
 		})
 	})
+	d.downloadFlights()
+	d.downloadDialog()
 	d.syncDialog()
 	d.settingsDialog()
 }

@@ -24,6 +24,7 @@ type desktop struct {
 	window       *ui.Context
 	db           *ui.Signal[*catalog.Catalog]
 	saved        *ui.Signal[*downloads]
+	center       *downloadCenter
 	busy, modal  *ui.Signal[bool]
 	guided       bool
 	status       *ui.Signal[*notice]

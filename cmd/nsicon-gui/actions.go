@@ -6,8 +6,6 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
-
-	"nsicon/internal/catalog"
 )
 
 func (d *desktop) openFolder() {
@@ -27,7 +25,7 @@ func (d *desktop) copyID(id string) {
 }
 
 func (d *desktop) sync(regions []string, done func(error)) {
-	if d.busy.Peek() {
+	if d.syncBlocked() {
 		return
 	}
 	d.busy.Set(true)
@@ -52,28 +50,6 @@ func (d *desktop) sync(regions []string, done func(error)) {
 			d.db.Set(c)
 			d.saved.Set(files)
 			d.notify("gui.complete", nil)
-		})
-	}()
-}
-
-func (d *desktop) save(e catalog.Entry) {
-	d.busy.Set(true)
-	d.notify("gui.downloading", e.Name)
-	go func() {
-		_, err := d.lib.Save(d.ctx, e, false)
-		d.window.Post(func() {
-			d.busy.Set(false)
-			if err != nil {
-				d.notify("gui.failed", err)
-				return
-			}
-			files := d.saved.Peek()
-			if !files.has(e) {
-				files.paths[e.Region+"/"+e.ID] = true
-				files.entries = append(files.entries, e)
-				d.saved.Notify()
-			}
-			d.notify("gui.saved", d.lib.Path(e))
 		})
 	}()
 }

@@ -87,7 +87,7 @@ func navigationButton(label, name func() string, glyph *line.Icon, selected func
 	})
 }
 
-func gameCard(e catalog.Entry, saved bool, busy ui.Reader[bool], art, copyID, save func()) {
+func gameCard(e catalog.Entry, saved bool, disabled func() bool, art, copyID func(), save func(ui.Point)) {
 	ui.Column().Style(s.MinWidth(0), s.Gap(7), springPose, s.Hover(s.Y(-3))).Children(func() {
 		art()
 		ui.Text(e.Name).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.SingleLine(true), s.MarginTop(7)).Tooltip(e.Name)
@@ -97,10 +97,12 @@ func gameCard(e catalog.Entry, saved bool, busy ui.Reader[bool], art, copyID, sa
 		ui.Row().Style(row, s.PaddingRight(5), s.MarginTop(2)).Children(func() {
 			badge(e.Region)
 			ui.Box().Style(stretch)
+			var button ui.Element
+			click := func() { save(button.Bounds().Center()) }
 			if saved {
-				circleButton(tr("gui.saved", e.ID), tr("gui.reveal"), checkIcon, true, save)
+				button = circleButton(tr("gui.saved", e.ID), tr("gui.reveal"), checkIcon, true, click)
 			} else {
-				circleButton(tr("gui.download", e.ID), tr("gui.original"), downIcon, false, save).Disabled(busy.Get)
+				button = circleButton(tr("gui.download", e.ID), tr("gui.original"), downIcon, false, click).Disabled(disabled)
 			}
 		})
 	})

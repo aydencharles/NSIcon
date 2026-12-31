@@ -36,6 +36,7 @@ func (d *desktop) sidebar() {
 			})
 		})
 		ui.Column().Style(s.Padding(18, 14, 24), s.Gap(6)).Children(func() {
+			d.downloadButton()
 			d.settingsButton()
 			ui.Dynamic(func() {
 				updated := d.db.Get().Updated
@@ -62,7 +63,7 @@ func (d *desktop) header() {
 		ui.Text(title).ContentTransition(fadeText).Style(heading, stretch, s.MinWidth(232))
 		ui.Box().Style(s.Width(290), s.MinWidth(160), s.Shrink(1)).Children(func() { searchInput(d.query) })
 		actionButton(tr("gui.folder"), folderIcon, false, d.openFolder)
-		actionButton(tr("gui.sync"), refreshIcon, true, func() { d.openSetup(false) }).Disabled(d.busy)
+		actionButton(tr("gui.sync"), refreshIcon, true, func() { d.openSetup(false) }).Disabled(d.syncBlocked)
 	})
 	divider()
 }
@@ -98,14 +99,14 @@ func (d *desktop) card(e catalog.Entry) {
 	local := ui.NewMemo(func() bool { return d.saved.Get().has(e) })
 	ui.Dynamic(func() {
 		saved := local.Get()
-		gameCard(e, saved, d.busy,
+		gameCard(e, saved, func() bool { return d.busy.Get() || d.center.pending(e) },
 			func() { d.draw(d.lib, e, saved) },
 			func() { d.copyID(e.ID) },
-			func() {
+			func(source ui.Point) {
 				if saved {
 					mygo.Shell.ShowItemInFolder(d.lib.Path(e))
-				} else {
-					d.save(e)
+				} else if d.enqueue(e) {
+					d.flyDownload(e, source)
 				}
 			},
 		)

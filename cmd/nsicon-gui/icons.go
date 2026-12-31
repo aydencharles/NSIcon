@@ -18,7 +18,8 @@ var markSVG []byte
 var (
 	mark         = ui.MustParseSVG(markSVG)
 	gridIcon     = line.LayoutGrid()
-	trayIcon     = line.Download()
+	trayIcon     = line.ImageCheck()
+	centerIcon   = line.Download()
 	globeIcon    = line.Globe()
 	folderIcon   = line.Folder()
 	refreshIcon  = line.Sync()

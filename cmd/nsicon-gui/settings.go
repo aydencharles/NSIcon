@@ -123,7 +123,7 @@ func (d *desktop) librarySettings() {
 		actionButton(tr("settings.manage"), nil, false, func() {
 			d.settingsOpen.Set(false)
 			d.openSetup(false)
-		}).Disabled(d.busy)
+		}).Disabled(d.syncBlocked)
 	})
 	divider()
 	ui.Column().Style(s.Gap(10)).Children(func() {
@@ -147,7 +147,7 @@ func (d *desktop) aboutSettings() {
 		actionButton(tr("settings.showGuide"), nil, false, func() {
 			d.settingsOpen.Set(false)
 			d.openSetup(true)
-		}).Disabled(d.busy)
+		}).Disabled(d.syncBlocked)
 	})
 	divider()
 	settingRow("settings.project", "settings.projectHint", func() {
