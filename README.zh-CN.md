@@ -49,7 +49,7 @@ cd NSIcon
 
 ## 界面语言
 
-在桌面端侧栏底部的「语言」菜单中选择**简体中文**、**English** 或**跟随系统**。切换后立即生效，应用会记住选择。只想临时切换时，可以在启动时指定 `-lang`。
+点击桌面端侧栏底部的**设置 → 通用 → 语言**，选择**简体中文**、**English** 或**跟随系统**。切换后立即生效，应用会记住选择。只想临时切换时，可以在启动时指定 `-lang`。
 
 ```sh
 ./bin/nsicon -lang en list -h
@@ -71,6 +71,16 @@ cd NSIcon
 | [![同步索引弹窗，已选中港区、国行和美区](docs/screenshots/sync.png)](docs/screenshots/sync.png) | [![已下载的《塞尔达传说 旷野之息》港区和美区图标](docs/screenshots/regions.png)](docs/screenshots/regions.png) |
 
 **全部图标**按 Title ID 去重。**已下载**只展示当前索引中能匹配到的本地图片，同一游戏的不同地区版本会分别显示。浏览尚未缓存的预览图需要联网。
+
+### 设置
+
+点击侧栏底部的**设置**，或在 macOS 上按 <kbd>⌘</kbd> + <kbd>,</kbd>。修改后立即生效并自动保存。
+
+- **通用**可切换语言，选择跟随系统、浅色或深色外观，也可以减少动态效果。
+- **图标库**可选择每页显示 10、20 或 50 个图标，管理同步地区，打开下载目录。
+- **关于**可重新查看使用引导，或前往 GitHub 项目页。
+
+[![通用设置中的语言、外观和动效选项](docs/screenshots/settings.png)](docs/screenshots/settings.png)
 
 <details>
 <summary><strong>打包为 macOS 应用</strong></summary>

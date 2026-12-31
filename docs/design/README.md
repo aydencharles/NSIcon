@@ -1,6 +1,6 @@
 # NSIcon 原生界面
 
-[图标库设计稿](library.png) · [首次使用设计稿](welcome.png) · [地区选择设计稿](regions.png) · [内置 imagegen 生成提示词](prompt.txt)
+[图标库设计稿](library.png) · [首次使用设计稿](welcome.png) · [地区选择设计稿](regions.png) · [设置设计稿](settings.png) · [内置 imagegen 生成提示词](prompt.txt)
 
 设计稿确定布局、间距和交互层次，示例游戏和编号只用于排版。MyGo 运行时使用 TitleDB 和本地目录的数据。窗口按钮由 macOS 绘制，测试渲染仅包含应用内容区。
 
@@ -31,6 +31,10 @@ cd cmd/nsicon-gui
 NSICON_WELCOME_PREVIEW=../../bin/welcome go test -count=1 -run '^TestWelcomePreview$'
 ```
 
+## 设置
+
+[设置面板](../../cmd/nsicon-gui/settings.go)复用主侧栏的导航按钮和弹簧过渡，两个侧栏分别维护选中状态。三种[外观预览](../../cmd/nsicon-gui/appearance.go)由 MyGo 组件绘制。语言沿用 MyGo 的系统偏好，[其余设置](../../cmd/nsicon-gui/preferences.go)通过临时文件和重命名写入用户配置目录下的 `NSIcon/preferences.json`，不同资料库共用。默认跟随系统外观和动效，每页显示 10 个图标。
+
 ## 复查布局
 
 在项目根目录执行下列命令。需要已有的本地索引，未缓存的封面预览会访问 CDN。
@@ -40,7 +44,7 @@ cd cmd/nsicon-gui
 NSICON_PREVIEW_DIR=../../bin/previews go test -count=1 -run '^TestPreview$'
 ```
 
-在 `bin/previews` 查看图标库、同步弹窗、已下载和紧凑窗口四张截图。默认窗口为 1200 × 800，最小窗口为 930 × 590。小窗口下内容区可以滚动，工具栏和分页位置固定。常规的 `make test` 会跳过联网渲染。
+在 `bin/previews` 查看图标库、同步弹窗、设置面板、已下载和紧凑窗口五张截图。默认窗口为 1200 × 800，最小窗口为 930 × 590。小窗口下内容区可以滚动，工具栏和分页位置固定。常规的 `make test` 会跳过联网渲染。
 
 ## 非线性动效
 

@@ -49,7 +49,7 @@ The CLI uses region codes that pair a market with a language. The example priori
 
 ## Language
 
-Select **English**, **简体中文** or **System default** under **Language** in the desktop sidebar. The app remembers your choice. Use `-lang` to override the language for one run.
+Open **Settings → General → Language** from the bottom of the sidebar and choose **English**, **简体中文** or **System default**. The app remembers your choice. Use `-lang` to override the language for one run.
 
 ```sh
 ./bin/nsicon -lang en list -h
@@ -71,6 +71,16 @@ Both tools accept `NSICON_LANG=en` or `NSICON_LANG=zh-CN`. An explicit `-lang` t
 | [![Sync dialog with three regions](docs/screenshots/en/sync.png)](docs/screenshots/en/sync.png) | [![Two downloaded editions of Breath of the Wild](docs/screenshots/en/regions.png)](docs/screenshots/en/regions.png) |
 
 **All icons** shows one result per Title ID. **Downloaded** shows each saved regional variant that matches the current catalog. Browsing uncached previews requires a network connection.
+
+### Settings
+
+Click **Settings** at the bottom of the sidebar or press <kbd>⌘</kbd> + <kbd>,</kbd> on macOS. Changes take effect immediately and are saved automatically.
+
+- **General** lets you change the language, follow the system appearance, choose light or dark mode, and reduce motion.
+- **Icon library** lets you show 10, 20 or 50 icons per page, manage regions and open the download folder.
+- **About** lets you reopen the welcome guide and visit the project on GitHub.
+
+[![General settings with language, appearance and motion controls](docs/screenshots/en/settings.png)](docs/screenshots/en/settings.png)
 
 <details>
 <summary><strong>Build a macOS app bundle</strong></summary>
