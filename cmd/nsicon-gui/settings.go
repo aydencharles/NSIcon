@@ -27,7 +27,6 @@ func (d *desktop) settingsButton() {
 		})
 		ui.Text(tr("settings.title")).Style(s.FontSize(15), s.FontWeight(s.Medium))
 	})
-	divider()
 }
 
 func (d *desktop) settingsDialog() {

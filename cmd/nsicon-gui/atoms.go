@@ -17,9 +17,13 @@ func dot(color s.Color) {
 }
 
 func iconTile(glyph *line.Icon, size float32) {
-	ui.Box().Style(s.Width(size), s.Height(size), s.Radius(11), s.Background(tint), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+	coloredTile(size, tint, func() {
 		standaloneIcon(glyph, size*0.56, red)
 	})
+}
+
+func coloredTile(size float32, background s.Color, contents func()) ui.Element {
+	return ui.Box().Style(s.Width(size), s.Height(size), s.Radius(11), s.Background(background), s.Align(s.Center), s.Justify(s.Center)).Children(contents)
 }
 
 func actionButton(label func() string, glyph *line.Icon, primary bool, click func()) ui.Element {

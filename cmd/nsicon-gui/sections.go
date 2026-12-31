@@ -15,8 +15,7 @@ func (d *desktop) sidebar() {
 		ui.ScrollView().Style(stretch).Children(func() {
 			section := func(key string) { ui.Text(tr(key)).Style(muted, s.Padding(0, 10, 9)) }
 			section("gui.library")
-			total := ui.NewMemo(func() string { return locale(d.window).Number(len(d.db.Get().Select("", ""))) })
-			navItem(d.scope, allIcons, gridIcon, total.Get)
+			navItem(d.scope, allIcons, gridIcon, func() string { return locale(d.window).Number(d.total.Get()) })
 			navItem(d.scope, downloaded, trayIcon, func() string { return locale(d.window).Number(len(d.saved.Get().entries)) })
 			ui.Dynamic(func() {
 				regions := d.db.Get().Regions
@@ -35,24 +34,10 @@ func (d *desktop) sidebar() {
 				}
 			})
 		})
-		ui.Column().Style(s.Padding(18, 14, 24), s.Gap(6)).Children(func() {
+		ui.Column().Style(s.Padding(12, 14, 12), s.Gap(6)).Children(func() {
 			d.downloadButton()
 			d.settingsButton()
-			ui.Dynamic(func() {
-				updated := d.db.Get().Updated
-				ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
-					if updated.IsZero() {
-						dot(stroke)
-						ui.Text(tr("gui.unsynced"))
-						return
-					}
-					dot(success)
-					ui.Text(tr("gui.synced")).Style(s.FontWeight(s.Medium))
-				})
-				if !updated.IsZero() {
-					ui.Text(func() string { return updated.Local().Format(locale(d.window).T("gui.updated")) }).Style(muted, s.PaddingLeft(18))
-				}
-			})
+			d.indexCard()
 		})
 	})
 }

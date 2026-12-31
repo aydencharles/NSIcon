@@ -20,9 +20,14 @@ func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw a
 		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, options: options,
 		settingsOpen: ui.NewSignal(false), settingsErr: ui.NewSignal[error](nil), pageSize: ui.NewSignal(options.prefs.PageSize),
 		center: newDownloadCenter(), db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
-		busy: ui.NewSignal(false), modal: ui.NewSignal(first), guided: first,
+		attempt: ui.NewSignal[*syncAttempt](nil), modal: ui.NewSignal(first), guided: first,
 		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
 	}
+	d.busy = ui.NewMemo(func() bool {
+		a := d.attempt.Get()
+		return a != nil && a.err == nil
+	})
+	d.total = ui.NewMemo(func() int { return len(d.db.Get().Select("", "")) })
 	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(paper), s.TextColor(ink), s.FontSize(14)).Children(func() {
 		d.sidebar()
 		ui.Box().Style(s.Width(1), s.Height(s.Fill), s.Background(border))

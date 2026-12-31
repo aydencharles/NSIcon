@@ -32,7 +32,7 @@ func TestPreview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tt := ui.NewTester(func() { view(lib, db, nil, preview, desktopOptions{}) }, 1200, 800)
+	tt := ui.NewTesterWith(func() { view(lib, db, nil, preview, desktopOptions{}) }, 1200, 800, ui.TesterOptions{Now: time.Now()})
 	lang := i18n.Chinese
 	if tag := os.Getenv("NSICON_PREVIEW_LANG"); tag != "" {
 		lang = i18n.Match(tag)
@@ -66,6 +66,11 @@ func TestPreview(t *testing.T) {
 	capture("library")
 	tt.Resize(930, 590)
 	settle(3)
+	click(lang.T("gui.synced"))
+	tt.Advance(650 * time.Millisecond)
+	capture("index")
+	click(lang.T("index.close"))
+	tt.Advance(400 * time.Millisecond)
 	click(lang.T("gui.sync"))
 	tt.Advance(650 * time.Millisecond)
 	capture("sync")

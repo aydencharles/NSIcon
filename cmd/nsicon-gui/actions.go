@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
@@ -25,23 +26,32 @@ func (d *desktop) copyID(id string) {
 }
 
 func (d *desktop) sync(regions []string, done func(error)) {
-	if d.syncBlocked() {
+	if len(regions) == 0 || d.syncBlocked() {
 		return
 	}
-	d.busy.Set(true)
+	regions = slices.Clone(regions)
+	d.attempt.Set(&syncAttempt{regions: regions})
 	d.notify("gui.syncing", regions[0])
 	go func() {
 		c, err := d.lib.Sync(d.ctx, strings.Join(regions, ","), "", func(region string) {
-			d.window.Post(func() { d.notify("gui.syncing", region) })
+			index := slices.Index(regions, region)
+			if index > 0 {
+				d.window.Post(func() {
+					d.attempt.Set(&syncAttempt{regions: regions, current: index})
+					d.notify("gui.syncing", region)
+				})
+			}
 		})
 		var files *downloads
 		if err == nil {
 			files = scanSaved(d.lib, c)
 		}
 		d.window.Post(func() {
-			d.busy.Set(false)
-			defer done(err)
+			if done != nil {
+				defer done(err)
+			}
 			if err != nil {
+				d.attempt.Set(&syncAttempt{regions: regions, err: err})
 				d.notify("gui.syncFailed", err)
 				return
 			}
@@ -49,6 +59,7 @@ func (d *desktop) sync(regions []string, done func(error)) {
 			d.query.Set("")
 			d.db.Set(c)
 			d.saved.Set(files)
+			d.attempt.Set(nil)
 			d.notify("gui.complete", nil)
 		})
 	}()
