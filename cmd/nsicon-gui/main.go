@@ -12,6 +12,8 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"nsicon/internal/catalog"
+	"nsicon/internal/command"
+	"nsicon/internal/i18n"
 	"nsicon/internal/library"
 )
 
@@ -32,33 +34,55 @@ func defaultDir() string {
 }
 
 func main() {
-	dir := flag.String("dir", defaultDir(), "索引与图标目录")
-	flag.Parse()
+	flags := command.New("nsicon-gui", i18n.Environment())
+	dir := flags.String("dir", "data", "app.dir")
+	if err := flags.Parse(os.Args[1:]); err != nil {
+		if err == flag.ErrHelp {
+			flags.Help(os.Stdout)
+			return
+		}
+		log.Fatal(flags.Lang.T("app.error", err.Error()))
+	}
+	if flags.NArg() > 0 {
+		log.Fatal(flags.Lang.T("app.extra", flags.Arg(0)))
+	}
+
+	// MYGO_LOCALE is a one-run override, leaving the saved choice intact.
+	if flags.Explicit || os.Getenv("NSICON_LANG") != "" {
+		if err := os.Setenv("MYGO_LOCALE", platformTag(flags.Lang)); err != nil {
+			log.Fatal(err)
+		}
+	}
+	mygo.App.SetLanguages("en", simplified)
 	root, err := filepath.Abs(*dir)
 	if err != nil {
 		log.Fatal(err)
 	}
 	lib := library.New(root)
 	initial, err := lib.Load()
-	status := ""
+	var status *notice
 	if err != nil {
 		initial = &catalog.Catalog{}
-		status = "请先同步索引"
+		status = &notice{key: "gui.firstSync"}
 		if !os.IsNotExist(err) {
-			status = err.Error()
+			status = &notice{key: "gui.loadFailed", value: err}
 		}
 	}
 	mygo.App.WhenReady(func() {
+		title := func(tag string) string { return i18n.Match(tag).T("gui.title") }
 		options := mygo.WindowOptions{
-			Title: "NS Game Icon Downloader",
+			Title: title(mygo.App.Locale()),
 			Width: 1200, Height: 800, MinWidth: 930, MinHeight: 590,
-			Content: ui.View(func() { view(lib, initial, status, preview) }),
+			Content: ui.View(func() {
+				view(lib, initial, status, preview, languageChoice{mygo.App.ChosenLocale(), mygo.App.SetLocale})
+			}),
 		}
 		if runtime.GOOS == "darwin" {
 			options.TitleBarStyle = mygo.TitleBarHidden
-			options.TitleBarHeight = 40
 		}
-		mygo.NewWindow(options)
+		window := mygo.NewWindow(options)
+		off := mygo.App.OnLocaleChanged(func(tag string) { window.SetTitle(title(tag)) })
+		window.OnClosed(off)
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)

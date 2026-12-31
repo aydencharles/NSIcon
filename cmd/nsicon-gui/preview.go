@@ -32,7 +32,7 @@ func preview(lib *library.Library, e catalog.Entry, saved bool) {
 			if img := local.Get(); img != nil {
 				ui.Image(img).Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(artRadius))
 			} else {
-				ui.Text("无法预览").Style(muted)
+				ui.Text(tr("gui.previewFailed")).Style(muted)
 			}
 		})
 	})

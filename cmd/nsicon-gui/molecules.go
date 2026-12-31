@@ -18,8 +18,16 @@ func wordmark() {
 }
 
 func navItem(scope *ui.Signal[string], key string, glyph *line.Icon, detail func() string) {
-	button := ui.ButtonBase().Label(key).OnClick(func() { scope.Set(key) }).Style(
-		clickable, s.Height(39), s.Radius(controlRadius), s.PaddingX(14), s.Gap(11), s.Justify(s.Start), s.FontSize(15),
+	window := ui.Current()
+	name := func() string { return scopeName(window, key) }
+	label := func() string {
+		if key == allIcons || key == downloaded {
+			return name()
+		}
+		return key
+	}
+	button := ui.ButtonBase().Label(label).OnClick(func() { scope.Set(key) }).Style(
+		clickable, s.Height(39), s.Radius(controlRadius), s.PaddingX(10), s.Gap(7), s.Justify(s.Start), s.FontSize(14),
 		s.Dynamic(func() s.Attr {
 			if scope.Get() == key {
 				return s.Of(s.TextColor(red), s.FontWeight(s.Semibold))
@@ -35,8 +43,7 @@ func navItem(scope *ui.Signal[string], key string, glyph *line.Icon, detail func
 			}
 			return ink
 		})
-		ui.Text(regionName(key)).Style(s.SingleLine(true))
-		ui.Box().Style(stretch)
+		ui.Text(name).Style(stretch, s.SingleLine(true), s.Shrink(1)).Tooltip(name)
 		ui.Text(detail).ContentTransition(countMotion).Style(controlMotion, s.FontWeight(s.Regular), s.FontSize(13), s.TextColor(func() s.Color {
 			if scope.Get() == key {
 				return red
@@ -50,16 +57,16 @@ func gameCard(e catalog.Entry, saved bool, busy ui.Reader[bool], art, copyID, sa
 	ui.Column().Style(s.MinWidth(0), s.Gap(7), springPose, s.Hover(s.Y(-3))).Children(func() {
 		art()
 		ui.Text(e.Name).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.SingleLine(true), s.MarginTop(7)).Tooltip(e.Name)
-		ui.ButtonBase().Label("复制 "+e.ID).Tooltip("复制 Title ID").Style(clickable, s.Justify(s.Start), s.TextColor(secondary), s.Hover(s.TextColor(red))).OnClick(copyID).Children(func() {
+		ui.ButtonBase().Label(tr("gui.copy", e.ID)).Tooltip(tr("gui.copyHint")).Style(clickable, s.Justify(s.Start), s.TextColor(secondary), s.Hover(s.TextColor(red))).OnClick(copyID).Children(func() {
 			ui.Text(e.ID).Style(s.SingleLine(true), s.FontSize(12), s.Font("Menlo"), s.FontWeight(s.Regular))
 		})
 		ui.Row().Style(row, s.PaddingRight(5), s.MarginTop(2)).Children(func() {
 			badge(e.Region)
 			ui.Box().Style(stretch)
 			if saved {
-				circleButton("已保存 "+e.ID, "在文件夹中显示", checkIcon, true, save)
+				circleButton(tr("gui.saved", e.ID), tr("gui.reveal"), checkIcon, true, save)
 			} else {
-				circleButton("下载 "+e.ID, "下载原图", downIcon, false, save).Disabled(busy.Get)
+				circleButton(tr("gui.download", e.ID), tr("gui.original"), downIcon, false, save).Disabled(busy.Get)
 			}
 		})
 	})
@@ -68,7 +75,7 @@ func gameCard(e catalog.Entry, saved bool, busy ui.Reader[bool], art, copyID, sa
 func pagination(current, pages int, goTo func(int)) {
 	base := s.Of(clickable, s.Height(32), s.MinWidth(32), s.Radius(7), s.PaddingX(7), s.FontSize(14), s.Hover(s.Background(soft)))
 	ui.Row().Style(s.Align(s.Center), s.Gap(5)).Children(func() {
-		pageArrow("上一页", leftIcon, current <= 1, base, func() { goTo(current - 1) })
+		pageArrow(tr("gui.previous"), leftIcon, current <= 1, base, func() { goTo(current - 1) })
 		for _, n := range pageNumbers(current, pages) {
 			if n == 0 {
 				ui.Text("…").Style(s.PaddingX(7), s.TextColor(secondary))
@@ -79,13 +86,13 @@ func pagination(current, pages int, goTo func(int)) {
 				style = s.Of(base, s.TextColor(red), s.FontWeight(s.Bold))
 			}
 			text := strconv.Itoa(n)
-			ui.ButtonBase().Style(style).Label("第 " + text + " 页").OnClick(func() { goTo(n) }).Children(func() {
+			ui.ButtonBase().Style(style).Label(tr("gui.page", text)).OnClick(func() { goTo(n) }).Children(func() {
 				if n == current {
 					selectionBackground(pageSlide)
 				}
 				ui.Text(text)
 			})
 		}
-		pageArrow("下一页", rightIcon, current >= pages, base, func() { goTo(current + 1) })
+		pageArrow(tr("gui.next"), rightIcon, current >= pages, base, func() { goTo(current + 1) })
 	})
 }

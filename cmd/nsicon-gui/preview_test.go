@@ -13,6 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/kubai087/kubai-icons/packages/mygo/line"
 
+	"nsicon/internal/i18n"
 	"nsicon/internal/library"
 )
 
@@ -31,7 +32,12 @@ func TestPreview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tt := ui.NewTester(func() { view(lib, db, "", preview) }, 1200, 800)
+	tt := ui.NewTester(func() { view(lib, db, nil, preview, languageChoice{}) }, 1200, 800)
+	lang := i18n.Chinese
+	if tag := os.Getenv("NSICON_PREVIEW_LANG"); tag != "" {
+		lang = i18n.Match(tag)
+	}
+	tt.SetLocale(string(lang))
 	defer tt.Close()
 	capture := func(name string) {
 		t.Helper()
@@ -58,18 +64,27 @@ func TestPreview(t *testing.T) {
 	}
 	settle(95)
 	capture("library")
-	click("同步索引")
+	tt.Resize(930, 590)
+	settle(3)
+	click(lang.T("gui.sync"))
 	tt.Advance(650 * time.Millisecond)
 	capture("sync")
-	click("取消")
+	click(lang.T("gui.cancel"))
 	tt.Advance(400 * time.Millisecond)
-	click("已下载")
+	tt.Resize(1200, 800)
+	click(lang.T("gui.downloaded"))
 	settle(15)
 	tt.Advance(500 * time.Millisecond)
 	capture("downloaded")
 	tt.Resize(930, 590)
 	settle(3)
 	capture("compact")
+	if id := os.Getenv("NSICON_PREVIEW_ID"); id != "" {
+		click(lang.T("gui.search"))
+		tt.Type(id)
+		settle(10)
+		capture("regions")
+	}
 }
 
 // TestMotionPreview encodes actual tester frames. Only this opt-in preview
@@ -85,7 +100,8 @@ func TestMotionPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 	const w, h = 1200, 800
-	tt := ui.NewTester(func() { view(lib, db, "", preview) }, w, h)
+	tt := ui.NewTester(func() { view(lib, db, nil, preview, languageChoice{}) }, w, h)
+	tt.SetLocale("zh-Hans")
 	defer tt.Close()
 	for range 90 {
 		time.Sleep(50 * time.Millisecond)
@@ -97,9 +113,9 @@ func TestMotionPreview(t *testing.T) {
 		case 22:
 			eventErr = tt.Hover("打开目录")
 		case 46:
-			eventErr = tt.Hover(downloaded)
+			eventErr = tt.Hover("已下载")
 		case 60:
-			eventErr = tt.Click(downloaded)
+			eventErr = tt.Click("已下载")
 		case 113:
 			eventErr = tt.Hover("同步索引")
 		case 137:
@@ -109,9 +125,9 @@ func TestMotionPreview(t *testing.T) {
 		case 214:
 			eventErr = tt.Click("取消")
 		case 245:
-			eventErr = tt.Hover(allIcons)
+			eventErr = tt.Hover("全部图标")
 		case 258:
-			eventErr = tt.Click(allIcons)
+			eventErr = tt.Click("全部图标")
 		case 303:
 			eventErr = tt.Hover("搜索")
 		default:

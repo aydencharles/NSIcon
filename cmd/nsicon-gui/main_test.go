@@ -25,10 +25,11 @@ func TestLibraryView(t *testing.T) {
 	}
 	lib := library.New(t.TempDir())
 	tt := ui.NewTester(func() {
-		view(lib, c, "就绪", func(_ *library.Library, _ catalog.Entry, _ bool) {
+		view(lib, c, nil, func(_ *library.Library, _ catalog.Entry, _ bool) {
 			ui.Box().Style(cover, s.Background(s.Palette.Surface))
-		})
+		}, languageChoice{})
 	}, 1050, 760)
+	tt.SetLocale("zh-Hans")
 	defer tt.Close()
 	click := func(label string) {
 		t.Helper()
@@ -49,7 +50,7 @@ func TestLibraryView(t *testing.T) {
 	if box, ok := tt.Find("搜索"); !ok || box.Y != header.Y {
 		t.Fatalf("search moved on empty page: %v -> %v", header, box)
 	}
-	click(allIcons)
+	click("全部图标")
 	click("第 2 页")
 	check("Game 10")
 	if box, ok := tt.Find("搜索"); !ok || box.Y != header.Y {
@@ -88,8 +89,9 @@ func TestRegionAndSavedVariants(t *testing.T) {
 		}
 	}
 	tt := ui.NewTester(func() {
-		view(lib, db, "", func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) })
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
 	}, 930, 590)
+	tt.SetLocale("zh-Hans")
 	defer tt.Close()
 	check := func(label string, want bool) {
 		t.Helper()
@@ -109,7 +111,7 @@ func TestRegionAndSavedVariants(t *testing.T) {
 	check("English", true)
 	check("港版", false)
 	tt.SetDark(true)
-	click(downloaded)
+	click("已下载")
 	check("共 2 个图标", true)
 	check("English", true)
 	check("港版", true)
@@ -150,8 +152,9 @@ func TestDownloadAction(t *testing.T) {
 	e := catalog.Entry{ID: "01007EF00011E000", Region: "HK.zh", Name: "Game", IconURL: "https://img-eshop.cdn.nintendo.net/i/" + strings.Repeat("a", 64) + ".jpg"}
 	db := &catalog.Catalog{Regions: []string{e.Region}, Entries: []catalog.Entry{e}}
 	tt := ui.NewTester(func() {
-		view(lib, db, "", func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) })
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
 	}, 1200, 800)
+	tt.SetLocale("zh-Hans")
 	defer tt.Close()
 	path := lib.Path(e)
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
@@ -173,7 +176,7 @@ func TestDownloadAction(t *testing.T) {
 	for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); {
 		tt.Frame()
 		if _, ok := tt.Find("已保存 " + e.ID); ok {
-			if err := tt.Click(downloaded); err != nil {
+			if err := tt.Click("已下载"); err != nil {
 				t.Fatal(err)
 			}
 			if !tt.HasText(e.Name) {

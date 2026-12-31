@@ -17,8 +17,9 @@ func motionView(t *testing.T) *ui.Tester {
 		{ID: "0100000000010000", Region: "US.en", Name: "Second"},
 	}}
 	tt := ui.NewTester(func() {
-		view(lib, db, "", func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) })
+		view(lib, db, nil, func(_ *library.Library, _ catalog.Entry, _ bool) { ui.Box().Style(cover) }, languageChoice{})
 	}, 930, 590)
+	tt.SetLocale("zh-Hans")
 	t.Cleanup(tt.Close)
 	tt.Advance(time.Second)
 	return tt
@@ -60,11 +61,11 @@ func TestSelectionMotion(t *testing.T) {
 	if samples[1] <= start || samples[1] >= end || samples[6] <= samples[1] {
 		t.Fatal("highlight did not move between rows")
 	}
-	if err := tt.Click(allIcons); err != nil {
+	if err := tt.Click("全部图标"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click(downloaded); err != nil {
+	if err := tt.Click("已下载"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Advance(time.Second)

@@ -16,12 +16,12 @@ func dot(color s.Color) {
 	ui.Box().Style(s.Width(10), s.Height(10), s.Radius(5), s.Background(color))
 }
 
-func actionButton(label string, glyph *line.Icon, primary bool, click func()) ui.Element {
+func actionButton(label func() string, glyph *line.Icon, primary bool, click func()) ui.Element {
 	look := s.Of(s.Background(paper), s.BorderWidth(1), s.BorderColor(stroke), s.TextColor(ink), s.Hover(s.Background(soft)))
 	if primary {
 		look = s.Of(s.Background(brand), s.TextColor(white), s.Hover(s.Background(s.Hex("#c81a26"))))
 	}
-	button := ui.ButtonBase().Label(label).Style(clickable, s.Pressed(s.Scale(0.965)), look, s.Gap(8), s.PaddingX(16), s.Radius(controlRadius), s.Height(controlHeight), s.FontSize(15), s.FontWeight(s.Medium)).OnClick(click)
+	button := ui.ButtonBase().Label(label).Style(clickable, s.Pressed(s.Scale(0.965)), look, s.Gap(6), s.PaddingX(12), s.Radius(controlRadius), s.Height(controlHeight), s.FontSize(15), s.FontWeight(s.Medium)).OnClick(click)
 	button.Children(func() {
 		if glyph != nil {
 			buttonIcon(button, glyph, 20, func(bool) s.Color {
@@ -31,17 +31,25 @@ func actionButton(label string, glyph *line.Icon, primary bool, click func()) ui
 				return ink
 			})
 		}
-		ui.Text(label).Style(s.NoWrap(true))
+		showLabel := func() { ui.Text(label).Style(s.NoWrap(true)) }
+		if glyph != nil && !primary {
+			// Compact secondary toolbar actions to the icon at narrow widths.
+			size := ui.Current().Size()
+			button.Tooltip(label)
+			ui.Show(func() bool { return size.Get().Width >= 1020 }, showLabel)
+		} else {
+			showLabel()
+		}
 	})
 	return button
 }
 
 func searchInput(value *ui.Signal[string]) {
-	input := ui.SearchField(value).Label("搜索").Placeholder("搜索名称或 Title ID").Style(inputStyle, s.Width(s.Fill))
+	input := ui.SearchField(value).Label(tr("gui.search")).Placeholder(tr("gui.searchHint")).Style(inputStyle, s.Width(s.Fill))
 	ui.Shortcut(ui.Cmd, ui.KeyF, func() { input.Focus() })
 }
 
-func circleButton(label, hint string, glyph *line.Icon, checked bool, click func()) ui.Element {
+func circleButton(label, hint func() string, glyph *line.Icon, checked bool, click func()) ui.Element {
 	style := s.Of(s.TextColor(secondary), s.BorderColor(secondary), s.BorderWidth(1.5), s.Hover(s.TextColor(red), s.BorderColor(red), s.Background(tint)))
 	if checked {
 		style = s.Of(s.Background(success), s.TextColor(white), s.Hover(s.Opacity(0.8)))
@@ -61,7 +69,7 @@ func circleButton(label, hint string, glyph *line.Icon, checked bool, click func
 	})
 }
 
-func pageArrow(label string, glyph *line.Icon, disabled bool, base s.Attr, click func()) {
+func pageArrow(label func() string, glyph *line.Icon, disabled bool, base s.Attr, click func()) {
 	button := ui.ButtonBase().Style(base).Label(label).Disabled(disabled).OnClick(click)
 	button.Children(func() {
 		buttonIcon(button, glyph, 16, func(bool) s.Color { return ink })

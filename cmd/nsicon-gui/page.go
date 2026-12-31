@@ -10,11 +10,11 @@ import (
 	"nsicon/internal/library"
 )
 
-func view(lib *library.Library, initial *catalog.Catalog, status string, draw artwork) {
+func view(lib *library.Library, initial *catalog.Catalog, status *notice, draw artwork, language languageChoice) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ui.OnCleanup(cancel)
 	d := &desktop{
-		lib: lib, ctx: ctx, window: ui.Current(), draw: draw,
+		lib: lib, ctx: ctx, window: ui.Current(), draw: draw, language: language,
 		db: ui.NewSignal(initial), saved: ui.NewSignal(scanSaved(lib, initial)),
 		busy: ui.NewSignal(false), modal: ui.NewSignal(false),
 		status: ui.NewSignal(status), scope: ui.NewSignal(allIcons), query: ui.NewSignal(""),
@@ -44,15 +44,15 @@ func (d *desktop) results() {
 		results = db.Select(region, q)
 	}
 	if len(results) == 0 {
-		message := "没有符合条件的图标"
+		message := "gui.noMatch"
 		if len(db.Entries) == 0 {
-			message = "点击「同步索引」，载入 TitleDB 游戏列表"
+			message = "gui.empty"
 		} else if scope == downloaded && q == "" {
-			message = "尚未下载图标"
+			message = "gui.noDownloads"
 		}
 		ui.Column().Style(stretch, s.Align(s.Center), s.Justify(s.Center), s.Gap(14)).Children(func() {
 			standaloneIcon(gridIcon, 42, stroke)
-			ui.Text(message).Style(s.FontSize(16), s.TextColor(secondary))
+			ui.Text(tr(message)).Style(s.FontSize(16), s.TextColor(secondary))
 		})
 		d.footer(0, 0, 0, nil)
 		return
