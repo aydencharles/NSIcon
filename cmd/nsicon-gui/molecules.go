@@ -1,0 +1,91 @@
+package main
+
+import (
+	"strconv"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	"github.com/kubai087/kubai-icons/packages/mygo/line"
+
+	"nsicon/internal/catalog"
+)
+
+func wordmark() {
+	ui.Row().Style(s.Gap(9), s.Align(s.Center)).Children(func() {
+		ui.Icon(mark).Style(s.Width(37), s.Height(37), s.TextColor(brand))
+		ui.Text("NSIcon").Style(s.FontWeight(s.Bold), s.FontSize(25))
+	})
+}
+
+func navItem(scope *ui.Signal[string], key string, glyph *line.Icon, detail func() string) {
+	button := ui.ButtonBase().Label(key).OnClick(func() { scope.Set(key) }).Style(
+		clickable, s.Height(39), s.Radius(controlRadius), s.PaddingX(14), s.Gap(11), s.Justify(s.Start), s.FontSize(15),
+		s.Dynamic(func() s.Attr {
+			if scope.Get() == key {
+				return s.Of(s.TextColor(red), s.FontWeight(s.Semibold))
+			}
+			return s.Of(s.TextColor(ink), s.Hover(s.Background(soft)))
+		}),
+	)
+	button.Children(func() {
+		ui.Show(func() bool { return scope.Get() == key }, func() { selectionBackground(sidebarSlide) })
+		buttonIcon(button, glyph, 20, func(bool) s.Color {
+			if scope.Get() == key {
+				return red
+			}
+			return ink
+		})
+		ui.Text(regionName(key)).Style(s.SingleLine(true))
+		ui.Box().Style(stretch)
+		ui.Text(detail).ContentTransition(countMotion).Style(controlMotion, s.FontWeight(s.Regular), s.FontSize(13), s.TextColor(func() s.Color {
+			if scope.Get() == key {
+				return red
+			}
+			return secondary
+		}))
+	})
+}
+
+func gameCard(e catalog.Entry, saved bool, busy ui.Reader[bool], art, copyID, save func()) {
+	ui.Column().Style(s.MinWidth(0), s.Gap(7), springPose, s.Hover(s.Y(-3))).Children(func() {
+		art()
+		ui.Text(e.Name).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.SingleLine(true), s.MarginTop(7)).Tooltip(e.Name)
+		ui.ButtonBase().Label("复制 "+e.ID).Tooltip("复制 Title ID").Style(clickable, s.Justify(s.Start), s.TextColor(secondary), s.Hover(s.TextColor(red))).OnClick(copyID).Children(func() {
+			ui.Text(e.ID).Style(s.SingleLine(true), s.FontSize(12), s.Font("Menlo"), s.FontWeight(s.Regular))
+		})
+		ui.Row().Style(row, s.PaddingRight(5), s.MarginTop(2)).Children(func() {
+			badge(e.Region)
+			ui.Box().Style(stretch)
+			if saved {
+				circleButton("已保存 "+e.ID, "在文件夹中显示", checkIcon, true, save)
+			} else {
+				circleButton("下载 "+e.ID, "下载原图", downIcon, false, save).Disabled(busy.Get)
+			}
+		})
+	})
+}
+
+func pagination(current, pages int, goTo func(int)) {
+	base := s.Of(clickable, s.Height(32), s.MinWidth(32), s.Radius(7), s.PaddingX(7), s.FontSize(14), s.Hover(s.Background(soft)))
+	ui.Row().Style(s.Align(s.Center), s.Gap(5)).Children(func() {
+		pageArrow("上一页", leftIcon, current <= 1, base, func() { goTo(current - 1) })
+		for _, n := range pageNumbers(current, pages) {
+			if n == 0 {
+				ui.Text("…").Style(s.PaddingX(7), s.TextColor(secondary))
+				continue
+			}
+			style := base
+			if n == current {
+				style = s.Of(base, s.TextColor(red), s.FontWeight(s.Bold))
+			}
+			text := strconv.Itoa(n)
+			ui.ButtonBase().Style(style).Label("第 " + text + " 页").OnClick(func() { goTo(n) }).Children(func() {
+				if n == current {
+					selectionBackground(pageSlide)
+				}
+				ui.Text(text)
+			})
+		}
+		pageArrow("下一页", rightIcon, current >= pages, base, func() { goTo(current + 1) })
+	})
+}
